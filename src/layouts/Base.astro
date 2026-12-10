@@ -7,7 +7,10 @@ interface Props {
 }
 
 const { titulo, descricao } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// Com build.format 'file', o pathname vem como /index.html ou /noticias/<slug>.html;
+// a URL canônica pública não tem extensão.
+const caminho = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
+const canonical = new URL(caminho, Astro.site);
 const tituloCompleto = titulo === 'OAB Rondônia' ? titulo : `${titulo} | OAB Rondônia`;
 ---
 
