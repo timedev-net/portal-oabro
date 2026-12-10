@@ -1,6 +1,6 @@
 {
   "name": "@oabro/conteudo-noticias",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Schema do frontmatter, pipeline Markdown e CSS do artigo das notícias da OAB/RO (fonte única do site e do Painel Editorial).",
   "type": "module",

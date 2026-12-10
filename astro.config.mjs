@@ -1,9 +1,14 @@
 // @ts-check
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
-import { pluginsRemark, pluginsRehype } from '@oabro/conteudo-noticias';
+import {
+  esquemaRedirecionamentos,
+  linhasRedirects,
+  pluginsRehype,
+  pluginsRemark,
+} from '@oabro/conteudo-noticias';
 
 // O domínio vem do ambiente para trocar de host sem alterar código.
 // No Cloudflare Pages, previews usam a URL do próprio deploy (CF_PAGES_URL).
@@ -26,12 +31,34 @@ function datasDasNoticias() {
 }
 const datas = datasDasNoticias();
 
+/**
+ * Endereços despublicados ou trocados, gravados pelo Painel Editorial (spec 108, FR-607 e FR-608). Cada origem
+ * recebe uma página de redirecionamento (opção `redirects` do Astro: meta refresh, canonical e noindex), para
+ * o Pages nunca servir do cache a notícia antiga, e uma regra 301 no `_redirects`.
+ */
+const redirecionamentos = esquemaRedirecionamentos.parse(
+  JSON.parse(readFileSync(new URL('./src/content/redirecionamentos.json', import.meta.url), 'utf8')),
+);
+
+/** @type {import('astro').AstroIntegration} */
+const arquivoRedirects = {
+  name: 'oabro-redirects',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      writeFileSync(new URL('_redirects', dir), linhasRedirects(redirecionamentos));
+    },
+  },
+};
+
 // https://astro.build/config
 export default defineConfig({
   site: site ?? 'http://localhost:4321',
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file' },
+  redirects: Object.fromEntries(
+    redirecionamentos.map((r) => [r.de, { status: 301, destination: r.para }]),
+  ),
   // Mesmo pipeline unified do preview do Painel Editorial (pacote @oabro/conteudo-noticias).
   // SmartyPants desligado para o HTML ser idêntico ao do preview.
   markdown: {
@@ -43,6 +70,7 @@ export default defineConfig({
     }),
   },
   integrations: [
+    arquivoRedirects,
     sitemap({
       filter: (pagina) => !/\/(busca|404)$/.test(new URL(pagina).pathname),
       serialize(item) {
