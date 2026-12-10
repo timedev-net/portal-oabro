@@ -11,7 +11,7 @@ Portal institucional da OAB Rondônia, em [Astro](https://astro.build) com saíd
 
 | Caminho | Conteúdo |
 |---|---|
-| `packages/conteudo-noticias` | Fonte única do schema do frontmatter, do pipeline Markdown (blocos `youtube`, `galeria` e `citacao`, sanitização) e do CSS do artigo. Usado pelo site e pelo preview do Painel Editorial. |
+| `packages/conteudo-noticias` | Fonte única do schema do frontmatter, do pipeline Markdown (blocos `youtube`, `galeria` e `citacao`, sanitização) e do CSS do artigo. Usado pelo site e pelo preview do Painel Editorial. O `dist/` é versionado: depois de alterar `src/`, rode `pnpm --filter @oabro/conteudo-noticias build` e faça commit do `dist/` (o CI confere). A plataforma instala o pacote deste repositório, fixado por commit. |
 | `src/content.config.ts` | Collections `noticias`, `categorias` e `paginas`. |
 | `src/pages` | Home, notícias (listagem, categoria, tag, notícia), institucionais, busca (Pagefind), RSS, robots e 404. |
 | `e2e/` | Testes Playwright + axe (WCAG 2.1 AA). |

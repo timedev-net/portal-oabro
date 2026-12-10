@@ -21,6 +21,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm --filter @oabro/conteudo-noticias typecheck
+      # O dist/ do pacote é versionado (consumido pela plataforma via Git); precisa estar em dia.
+      - name: dist do pacote em dia com o código-fonte
+        run: |
+          pnpm --filter @oabro/conteudo-noticias build
+          git diff --exit-code -- packages/conteudo-noticias/dist
       - run: pnpm check
       - run: pnpm build
 
