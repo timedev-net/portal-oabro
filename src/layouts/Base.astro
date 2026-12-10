@@ -1,0 +1,37 @@
+---
+import { indexar } from '../lib/ambiente';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+}
+
+const { titulo, descricao } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const tituloCompleto = titulo === 'OAB Rondônia' ? titulo : `${titulo} | OAB Rondônia`;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonical} />
+    {!indexar && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <header>
+      <a href="/">OAB Rondônia</a>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <p>Ordem dos Advogados do Brasil, Seccional Rondônia</p>
+    </footer>
+  </body>
+</html>

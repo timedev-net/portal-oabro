@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const noticias = (await getCollection('noticias')).sort(
+  (a, b) => b.data.dataPublicacao.valueOf() - a.data.dataPublicacao.valueOf(),
+);
+const formatoData = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'long',
+  timeZone: 'America/Porto_Velho',
+});
+---
+
+<Base titulo="OAB Rondônia" descricao="Portal institucional da Ordem dos Advogados do Brasil, Seccional Rondônia.">
+  <h1>OAB Rondônia</h1>
+  <section aria-labelledby="ultimas">
+    <h2 id="ultimas">Últimas notícias</h2>
+    <ul>
+      {
+        noticias.map((noticia) => (
+          <li>
+            <a href={`/noticias/${noticia.id}`}>{noticia.data.titulo}</a>
+            <time datetime={noticia.data.dataPublicacao.toISOString()}>
+              {formatoData.format(noticia.data.dataPublicacao)}
+            </time>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
