@@ -160,3 +160,6 @@ vite.config.ts.timestamp-*
 test-results/
 playwright-report/
 .lighthouseci/
+
+# O dist do pacote é versionado (consumido pela plataforma via Git).
+!packages/conteudo-noticias/dist/

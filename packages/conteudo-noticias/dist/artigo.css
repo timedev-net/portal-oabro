@@ -1,0 +1,180 @@
+/*
+ * Tipografia do corpo das notícias. Usada pelo site e pelo preview do Painel Editorial.
+ * Depende apenas das variáveis abaixo, com padrões próprios para funcionar fora do site.
+ */
+.artigo {
+  --artigo-texto: var(--cor-texto, #1b1f24);
+  --artigo-suave: var(--cor-texto-suave, #4a5561);
+  --artigo-destaque: var(--cor-destaque, #a51c30);
+  --artigo-link: var(--cor-link, #1d4e89);
+  --artigo-borda: var(--cor-borda, #d9dee5);
+  --artigo-fundo-suave: var(--cor-fundo-suave, #f4f6f9);
+
+  color: var(--artigo-texto);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  max-inline-size: 46rem;
+  overflow-wrap: break-word;
+}
+
+.artigo > * + * {
+  margin-block-start: 1.25em;
+}
+
+.artigo :where(h2, h3, h4) {
+  line-height: 1.25;
+  margin-block: 2em 0.5em;
+  text-wrap: balance;
+}
+
+.artigo h2 {
+  font-size: 1.625rem;
+}
+
+.artigo h3 {
+  font-size: 1.375rem;
+}
+
+.artigo h4 {
+  font-size: 1.125rem;
+}
+
+.artigo a {
+  color: var(--artigo-link);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.artigo a:hover {
+  text-decoration-thickness: 0.14em;
+}
+
+.artigo :where(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.artigo li + li {
+  margin-block-start: 0.4em;
+}
+
+.artigo hr {
+  border: 0;
+  border-block-start: 1px solid var(--artigo-borda);
+  margin-block: 2.5em;
+}
+
+.artigo img {
+  display: block;
+  block-size: auto;
+  max-inline-size: 100%;
+  border-radius: 0.25rem;
+}
+
+.artigo blockquote {
+  border-inline-start: 0.25rem solid var(--artigo-destaque);
+  color: var(--artigo-suave);
+  font-style: italic;
+  margin-inline: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.artigo figure {
+  margin-inline: 0;
+}
+
+.artigo figcaption {
+  color: var(--artigo-suave);
+  font-size: 0.875rem;
+  margin-block-start: 0.5rem;
+}
+
+/* Citação com autor */
+.artigo .citacao blockquote {
+  font-size: 1.25rem;
+}
+
+.artigo .citacao figcaption {
+  font-style: normal;
+  font-weight: 600;
+  padding-inline-start: 1.5rem;
+}
+
+.artigo .citacao figcaption::before {
+  content: '— ';
+}
+
+/* Galeria */
+.artigo .galeria ul {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.artigo .galeria li + li {
+  margin: 0;
+}
+
+.artigo .galeria img {
+  aspect-ratio: 4 / 3;
+  inline-size: 100%;
+  object-fit: cover;
+}
+
+/* Vídeo do YouTube: miniatura com link; o site troca por iframe no clique. */
+.artigo .video-youtube__link {
+  display: block;
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+
+.artigo .video-youtube img,
+.artigo .video-youtube iframe {
+  aspect-ratio: 16 / 9;
+  border: 0;
+  inline-size: 100%;
+  object-fit: cover;
+}
+
+.artigo .video-youtube__rotulo {
+  background: rgb(0 0 0 / 0.75);
+  border-radius: 0.25rem;
+  color: #fff;
+  font-size: 0.9375rem;
+  inset-block-end: 1rem;
+  inset-inline-start: 1rem;
+  padding: 0.5rem 0.75rem;
+  position: absolute;
+}
+
+.artigo .video-youtube__rotulo::before {
+  content: '▶ ';
+}
+
+.artigo .video-youtube__link:focus-visible {
+  outline: 3px solid var(--artigo-destaque);
+  outline-offset: 3px;
+}
+
+/* Tabelas simples */
+.artigo table {
+  border-collapse: collapse;
+  display: block;
+  font-size: 1rem;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.artigo :where(th, td) {
+  border: 1px solid var(--artigo-borda);
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+}
+
+.artigo th {
+  background: var(--artigo-fundo-suave);
+}
