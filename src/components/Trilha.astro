@@ -1,0 +1,51 @@
+---
+/**
+ * Trilha de navegação (breadcrumb). O último item é a página atual.
+ * Os dados estruturados BreadcrumbList são gerados por `dadosTrilha`.
+ */
+interface Props {
+  itens: { rotulo: string; href: string }[];
+}
+const { itens } = Astro.props;
+---
+
+<nav class="trilha" aria-label="Você está em">
+  <ol>
+    {
+      itens.map((item, i) => (
+        <li>
+          {i === itens.length - 1 ? (
+            <a href={item.href} aria-current="page">
+              {item.rotulo}
+            </a>
+          ) : (
+            <a href={item.href}>{item.rotulo}</a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .trilha ol {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.9375rem;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .trilha li + li::before {
+    color: var(--cor-texto-suave);
+    content: '/';
+    margin-inline-end: 0.25rem;
+  }
+
+  .trilha a[aria-current='page'] {
+    color: var(--cor-texto-suave);
+    text-decoration: none;
+  }
+</style>

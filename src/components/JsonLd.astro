@@ -1,0 +1,9 @@
+---
+interface Props {
+  dados: Record<string, unknown>[];
+}
+// Escapa "<" para que o conteúdo não feche a tag <script>.
+const json = (d: Record<string, unknown>) => JSON.stringify(d).replace(/</g, '\\u003c');
+---
+
+{Astro.props.dados.map((d) => <script type="application/ld+json" set:html={json(d)} />)}

@@ -1,0 +1,15 @@
+---
+import Listagem from '../../components/Listagem.astro';
+import { noticiasOrdenadas } from '../../lib/site';
+
+const noticias = await noticiasOrdenadas();
+---
+
+<Listagem
+  titulo="Notícias"
+  descricao="Todas as notícias da OAB Rondônia, da mais recente para a mais antiga."
+  noticias={noticias}
+  pagina={1}
+  base="/noticias"
+  trilha={[{ rotulo: 'Início', href: '/' }]}
+/>

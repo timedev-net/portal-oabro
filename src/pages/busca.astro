@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo="Buscar" descricao="Busque notícias e páginas do portal da OAB Rondônia." semIndice>
+  <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <div class="cabecalho-pagina">
+    <div class="container">
+      <h1>Buscar no portal</h1>
+      <p>Pesquise notícias e páginas institucionais.</p>
+    </div>
+  </div>
+  <div class="container secao">
+    <div id="busca"></div>
+    <noscript>A busca precisa de JavaScript. Você pode navegar pelas <a href="/noticias">notícias</a>.</noscript>
+  </div>
+</Base>
+
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  // Pagefind é gerado no build (pagefind --site dist). Lê ?q= para a ação de busca do Google.
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!window.PagefindUI) return;
+    const ui = new window.PagefindUI({
+      element: '#busca',
+      showSubResults: true,
+      showImages: false,
+      translations: {
+        placeholder: 'Digite o que procura',
+        clear_search: 'Limpar',
+        zero_results: 'Nenhum resultado para [SEARCH_TERM]',
+        many_results: '[COUNT] resultados para [SEARCH_TERM]',
+        one_result: '1 resultado para [SEARCH_TERM]',
+        load_more: 'Mostrar mais resultados',
+        search_label: 'Buscar no portal',
+      },
+    });
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) ui.triggerSearch(q);
+  });
+</script>
+
+<style is:global>
+  #busca {
+    --pagefind-ui-primary: var(--cor-primaria);
+    --pagefind-ui-text: var(--cor-texto);
+    --pagefind-ui-border: var(--cor-borda);
+    --pagefind-ui-font: var(--fonte);
+  }
+</style>

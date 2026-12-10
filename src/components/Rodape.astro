@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import { NOME_ORGANIZACAO } from '../lib/site';
+
+const institucionais = (await getCollection('paginas', (p) => p.data.noRodape)).sort(
+  (a, b) => a.data.ordem - b.data.ordem,
+);
+const ano = new Date().getFullYear();
+---
+
+<footer class="rodape">
+  <div class="container rodape__grade">
+    <div>
+      <p class="rodape__nome">{NOME_ORGANIZACAO}</p>
+      <p>Portal em homologação. Conteúdo provisório.</p>
+    </div>
+    <nav aria-label="Institucional">
+      <ul>
+        {
+          institucionais.map((p) => (
+            <li>
+              <a href={`/${p.id}`}>{p.data.titulo}</a>
+            </li>
+          ))
+        }
+        <li><a href="/rss.xml">Notícias por RSS</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container rodape__base">
+    <p>© {ano} OAB/RO</p>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    margin-block-start: 3rem;
+  }
+
+  .rodape a {
+    color: inherit;
+  }
+
+  .rodape__grade {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    padding-block: 2.5rem 1.5rem;
+  }
+
+  .rodape__nome {
+    font-weight: 600;
+  }
+
+  .rodape ul {
+    display: grid;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rodape__base {
+    border-block-start: 1px solid rgb(255 255 255 / 0.25);
+    font-size: 0.875rem;
+    padding-block: 1rem;
+  }
+
+  .rodape p {
+    margin: 0 0 0.5rem;
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+import Listagem from '../../../components/Listagem.astro';
+import { noticiasOrdenadas, paginasExtras } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const noticias = await noticiasOrdenadas();
+  return paginasExtras(noticias.length).map((n) => ({ params: { n: String(n) }, props: { noticias } }));
+}
+
+const { noticias } = Astro.props;
+---
+
+<Listagem
+  titulo="Notícias"
+  descricao="Todas as notícias da OAB Rondônia, da mais recente para a mais antiga."
+  noticias={noticias}
+  pagina={Number(Astro.params.n)}
+  base="/noticias"
+  trilha={[{ rotulo: 'Início', href: '/' }]}
+/>

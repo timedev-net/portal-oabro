@@ -1,0 +1,57 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { DOMINIO_MIDIA, urlTransformada } from '@oabro/conteudo-noticias';
+
+export const NOME_SITE = 'OAB Rondônia';
+export const NOME_ORGANIZACAO = 'Ordem dos Advogados do Brasil – Seccional Rondônia';
+export const DESCRICAO_SITE =
+  'Portal institucional da Ordem dos Advogados do Brasil, Seccional Rondônia: notícias, serviços e informações para a advocacia.';
+export const POR_PAGINA = 12;
+
+export type Noticia = CollectionEntry<'noticias'>;
+
+export const MENU = [
+  { href: '/noticias', rotulo: 'Notícias' },
+  { href: '/a-oab-ro', rotulo: 'A OAB/RO' },
+  { href: '/diretoria', rotulo: 'Diretoria' },
+  { href: '/comissoes', rotulo: 'Comissões' },
+  { href: '/subsecoes', rotulo: 'Subseções' },
+  { href: '/servicos', rotulo: 'Serviços' },
+  { href: '/contato', rotulo: 'Contato' },
+] as const;
+
+const FUSO = 'America/Porto_Velho';
+const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: FUSO });
+export const formatarData = (d: Date) => formatoData.format(d);
+
+/** Notícias da mais recente para a mais antiga. */
+export async function noticiasOrdenadas(filtro?: (n: Noticia) => boolean) {
+  const todas = await getCollection('noticias', filtro);
+  return todas.sort((a, b) => b.data.dataPublicacao.valueOf() - a.data.dataPublicacao.valueOf());
+}
+
+/** Slug de URL para uma tag ("sala de apoio" → "sala-de-apoio"). */
+export const slugTag = (tag: string) =>
+  tag
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/** Fatia de uma listagem paginada; `pagina` começa em 1. */
+export function paginar<T>(itens: T[], pagina: number) {
+  const total = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
+  return { itens: itens.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA), pagina, total };
+}
+
+/** Caminhos estáticos das páginas 2..n de uma listagem. */
+export const paginasExtras = (quantidade: number) =>
+  Array.from({ length: Math.max(0, Math.ceil(quantidade / POR_PAGINA) - 1) }, (_, i) => i + 2);
+
+/** Imagem 1200×630 para Open Graph e Twitter Cards. */
+export function imagemSocial(url: string) {
+  if (!url.startsWith(`${DOMINIO_MIDIA}/`)) return url;
+  return url.replace(`${DOMINIO_MIDIA}/`, `${DOMINIO_MIDIA}/cdn-cgi/image/width=1200,height=630,fit=cover,format=jpeg/`);
+}
+
+export { urlTransformada };

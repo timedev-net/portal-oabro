@@ -1,0 +1,78 @@
+---
+interface Props {
+  /** Caminho da primeira página, ex.: /noticias ou /noticias/categoria/eventos. */
+  base: string;
+  pagina: number;
+  total: number;
+}
+
+const { base, pagina, total } = Astro.props;
+const url = (n: number) => (n === 1 ? base : `${base}/pagina/${n}`);
+const paginas = Array.from({ length: total }, (_, i) => i + 1);
+---
+
+{
+  total > 1 && (
+    <nav class="paginacao" aria-label="Paginação">
+      <ul>
+        {pagina > 1 && (
+          <li>
+            <a href={url(pagina - 1)} rel="prev">
+              Anterior
+            </a>
+          </li>
+        )}
+        {paginas.map((n) => (
+          <li>
+            {n === pagina ? (
+              <a aria-current="page" href={url(n)}>
+                <span class="visualmente-oculto">Página </span>
+                {n}
+              </a>
+            ) : (
+              <a href={url(n)}>
+                <span class="visualmente-oculto">Página </span>
+                {n}
+              </a>
+            )}
+          </li>
+        ))}
+        {pagina < total && (
+          <li>
+            <a href={url(pagina + 1)} rel="next">
+              Próxima
+            </a>
+          </li>
+        )}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .paginacao ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+  }
+
+  .paginacao a {
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    display: block;
+    min-inline-size: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .paginacao a[aria-current='page'] {
+    background: var(--cor-primaria);
+    border-color: var(--cor-primaria);
+    color: #fff;
+  }
+</style>

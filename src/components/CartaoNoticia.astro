@@ -1,0 +1,115 @@
+---
+import { getEntry } from 'astro:content';
+import ImagemCapa from './ImagemCapa.astro';
+import { formatarData, type Noticia } from '../lib/site';
+
+interface Props {
+  noticia: Noticia;
+  /** Nível do título no contexto da página (h2 em listagens, h3 sob uma seção). */
+  nivel?: 2 | 3;
+  prioritaria?: boolean;
+}
+
+const { noticia, nivel = 2, prioritaria = false } = Astro.props;
+const { titulo, resumo, capa, dataPublicacao } = noticia.data;
+const categoria = await getEntry(noticia.data.categoria);
+const Titulo = `h${nivel}` as 'h2' | 'h3';
+---
+
+<article class="cartao">
+  <ImagemCapa
+    class="cartao__imagem"
+    capa={capa}
+    tamanhos="(min-width: 72rem) 22rem, (min-width: 40rem) 45vw, 100vw"
+    prioritaria={prioritaria}
+  />
+  <div class="cartao__corpo">
+    <p class="cartao__categoria">{categoria?.data.nome}</p>
+    <Titulo class="cartao__titulo">
+      <a href={`/noticias/${noticia.id}`}>{titulo}</a>
+    </Titulo>
+    <p class="cartao__resumo">{resumo}</p>
+    <p class="meta"><time datetime={dataPublicacao.toISOString()}>{formatarData(dataPublicacao)}</time></p>
+  </div>
+</article>
+
+<style>
+  .cartao {
+    background: var(--cor-fundo);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .cartao:hover {
+    border-color: var(--cor-primaria-clara);
+  }
+
+  :global(.cartao__imagem) {
+    aspect-ratio: 16 / 9;
+    inline-size: 100%;
+    object-fit: cover;
+  }
+
+  .cartao__corpo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .cartao__corpo p {
+    margin: 0;
+  }
+
+  .cartao__categoria {
+    color: var(--cor-destaque);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .cartao__titulo {
+    font-size: 1.1875rem;
+    margin: 0;
+  }
+
+  .cartao__titulo a {
+    color: var(--cor-texto);
+    text-decoration: none;
+  }
+
+  /* Todo o cartão é clicável pelo link do título. */
+  .cartao__titulo a::after {
+    content: '';
+    inset: 0;
+    position: absolute;
+  }
+
+  .cartao__titulo a:focus-visible {
+    outline: none;
+  }
+
+  .cartao:focus-within {
+    outline: 3px solid var(--cor-destaque);
+    outline-offset: 2px;
+  }
+
+  .cartao__resumo {
+    color: var(--cor-texto-suave);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .meta {
+    margin-block-start: auto;
+  }
+</style>

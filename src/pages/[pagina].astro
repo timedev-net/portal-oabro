@@ -1,0 +1,34 @@
+---
+import { getCollection, render } from 'astro:content';
+import '@oabro/conteudo-noticias/artigo.css';
+import Base from '../layouts/Base.astro';
+import Trilha from '../components/Trilha.astro';
+import { dadosTrilha } from '../lib/dados-estruturados';
+
+export async function getStaticPaths() {
+  const paginas = await getCollection('paginas');
+  return paginas.map((pagina) => ({ params: { pagina: pagina.id }, props: { pagina } }));
+}
+
+const { pagina } = Astro.props;
+const { Content } = await render(pagina);
+const trilha = [
+  { rotulo: 'Início', href: '/' },
+  { rotulo: pagina.data.titulo, href: `/${pagina.id}` },
+];
+---
+
+<Base titulo={pagina.data.titulo} descricao={pagina.data.descricao} dadosEstruturados={[dadosTrilha(trilha, Astro.site!)]}>
+  <div class="cabecalho-pagina">
+    <div class="container">
+      <Trilha itens={trilha} />
+      <h1 data-pagefind-meta="title">{pagina.data.titulo}</h1>
+      <p>{pagina.data.descricao}</p>
+    </div>
+  </div>
+  <div class="container secao">
+    <div class="artigo" data-pagefind-body>
+      <Content />
+    </div>
+  </div>
+</Base>

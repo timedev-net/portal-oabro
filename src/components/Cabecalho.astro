@@ -1,0 +1,140 @@
+---
+import { MENU } from '../lib/site';
+
+interface Props {
+  caminhoAtual: string;
+}
+const { caminhoAtual } = Astro.props;
+const ativo = (href: string) => caminhoAtual === href || caminhoAtual.startsWith(`${href}/`);
+---
+
+<header class="cabecalho">
+  <div class="container cabecalho__barra">
+    <a class="marca" href="/" aria-label="OAB Rondônia, página inicial">
+      <img src="/logo.svg" alt="" width="40" height="40" />
+      <span><strong>OAB</strong> Rondônia</span>
+    </a>
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-principal" hidden>
+      Menu
+    </button>
+    <nav id="menu-principal" class="menu" aria-label="Principal">
+      <ul>
+        {
+          MENU.map((item) => (
+            <li>
+              <a href={item.href} aria-current={ativo(item.href) ? 'page' : undefined}>
+                {item.rotulo}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href="/busca" aria-current={ativo('/busca') ? 'page' : undefined}>Buscar</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Menu recolhível em telas pequenas. Sem JavaScript, o menu fica sempre visível.
+  const botao = document.querySelector<HTMLButtonElement>('.menu-botao');
+  const menu = document.getElementById('menu-principal');
+  if (botao && menu) {
+    document.documentElement.classList.add('js');
+    botao.hidden = false;
+    botao.addEventListener('click', () => {
+      const aberto = botao.getAttribute('aria-expanded') === 'true';
+      botao.setAttribute('aria-expanded', String(!aberto));
+      menu.classList.toggle('menu--aberto', !aberto);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && botao.getAttribute('aria-expanded') === 'true') {
+        botao.setAttribute('aria-expanded', 'false');
+        menu.classList.remove('menu--aberto');
+        botao.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .cabecalho {
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+  }
+
+  .cabecalho__barra {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    justify-content: space-between;
+    min-block-size: 4.5rem;
+    padding-block: 0.5rem;
+  }
+
+  .marca {
+    align-items: center;
+    color: inherit;
+    display: inline-flex;
+    font-size: 1.25rem;
+    gap: 0.625rem;
+    text-decoration: none;
+  }
+
+  .menu ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu a {
+    border-radius: var(--raio);
+    color: inherit;
+    display: block;
+    padding: 0.625rem 0.75rem;
+    text-decoration: none;
+  }
+
+  .menu a:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .menu a[aria-current='page'] {
+    box-shadow: inset 0 -3px 0 #fff;
+  }
+
+  .menu-botao {
+    background: transparent;
+    border: 1px solid rgb(255 255 255 / 0.6);
+    border-radius: var(--raio);
+    color: inherit;
+    font: inherit;
+    padding: 0.5rem 0.875rem;
+  }
+
+  @media (min-width: 60rem) {
+    .menu-botao {
+      display: none;
+    }
+  }
+
+  @media (max-width: 59.99rem) {
+    :global(.js) .menu:not(.menu--aberto) {
+      display: none;
+    }
+
+    .menu {
+      flex-basis: 100%;
+    }
+
+    .menu ul {
+      flex-direction: column;
+      padding-block-end: 0.5rem;
+    }
+  }
+</style>

@@ -1,44 +1,33 @@
-import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { defineCollection, reference } from 'astro:content';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { esquemaCategoria, esquemaNoticia } from '@oabro/conteudo-noticias';
 
 /**
- * Contrato do frontmatter das notícias publicadas pelo Painel Editorial da
- * plataforma OAB-RO. O nome do arquivo (sem extensão) é o slug da URL
- * `/noticias/<slug>`. Qualquer arquivo inválido faz o build falhar.
- *
- * Versão base (Etapa 0). O contrato completo é fechado na Etapa 1.
+ * Notícias publicadas pelo Painel Editorial. O nome do arquivo é o slug de `/noticias/<slug>`.
+ * O schema vem do pacote compartilhado com a plataforma; a categoria precisa existir em `categorias.json`.
+ * Qualquer arquivo inválido faz o build falhar.
  */
 const noticias = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/noticias' }),
-  schema: z
-    .object({
-      titulo: z.string().min(10).max(120),
-      resumo: z.string().min(50).max(300),
-      dataPublicacao: z.coerce.date(),
-      dataAtualizacao: z.coerce.date().optional(),
-      categoria: z.string().min(1),
-      tags: z.array(z.string().min(1)).default([]),
-      autor: z.string().min(1),
-      capa: z
-        .object({
-          url: z.url(),
-          alt: z.string().min(1),
-          credito: z.string().min(1),
-          largura: z.number().int().positive(),
-          altura: z.number().int().positive(),
-        })
-        .optional(),
-      destaque: z.boolean().default(false),
-      seo: z
-        .object({
-          titulo: z.string().max(60).optional(),
-          descricao: z.string().max(160).optional(),
-        })
-        .default({}),
-      idPainel: z.string().optional(),
-    })
-    .strict(),
+  schema: esquemaNoticia.extend({ categoria: reference('categorias') }),
 });
 
-export const collections = { noticias };
+/** Categorias publicadas pelo painel (Administrador editorial). */
+const categorias = defineCollection({
+  loader: file('./src/content/categorias.json'),
+  schema: esquemaCategoria,
+});
+
+/** Páginas institucionais em Markdown (gerenciáveis pelo painel numa fase futura). */
+const paginas = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/paginas' }),
+  schema: z.strictObject({
+    titulo: z.string().min(3).max(80),
+    descricao: z.string().min(50).max(160),
+    ordem: z.int().default(100),
+    noRodape: z.boolean().default(false),
+  }),
+});
+
+export const collections = { noticias, categorias, paginas };

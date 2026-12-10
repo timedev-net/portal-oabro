@@ -1,0 +1,27 @@
+---
+import { LARGURAS, srcsetMidia, urlTransformada } from '@oabro/conteudo-noticias';
+
+interface Props {
+  capa: { url: string; alt: string; largura: number; altura: number };
+  /** Atributo `sizes` conforme o espaço ocupado na página. */
+  tamanhos: string;
+  /** Imagem principal da primeira dobra (LCP): carregamento imediato e prioridade alta. */
+  prioritaria?: boolean;
+  class?: string;
+}
+
+const { capa, tamanhos, prioritaria = false, class: classe } = Astro.props;
+---
+
+<img
+  class={classe}
+  src={urlTransformada(capa.url, LARGURAS[1])}
+  srcset={srcsetMidia(capa.url)}
+  sizes={tamanhos}
+  alt={capa.alt}
+  width={capa.largura}
+  height={capa.altura}
+  loading={prioritaria ? 'eager' : 'lazy'}
+  decoding={prioritaria ? 'sync' : 'async'}
+  fetchpriority={prioritaria ? 'high' : 'auto'}
+/>

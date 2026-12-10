@@ -1,17 +1,58 @@
 ---
+import '@fontsource-variable/inter/wght.css';
+import '../styles/global.css';
+import Cabecalho from '../components/Cabecalho.astro';
+import Rodape from '../components/Rodape.astro';
+import JsonLd from '../components/JsonLd.astro';
 import { indexar } from '../lib/ambiente';
+import { DESCRICAO_SITE, NOME_ORGANIZACAO, NOME_SITE } from '../lib/site';
 
 interface Props {
   titulo: string;
-  descricao: string;
+  descricao?: string;
+  /** Imagem 1200×630 para redes sociais. */
+  imagem?: { url: string; alt: string };
+  tipo?: 'website' | 'article';
+  artigo?: { publicadoEm: Date; atualizadoEm?: Date; secao?: string; tags?: string[] };
+  /** Dados estruturados adicionais da página. */
+  dadosEstruturados?: Record<string, unknown>[];
+  /** Impede indexação mesmo em produção (ex.: busca, 404). */
+  semIndice?: boolean;
 }
 
-const { titulo, descricao } = Astro.props;
+const { titulo, descricao = DESCRICAO_SITE, imagem, tipo = 'website', artigo, dadosEstruturados = [], semIndice } =
+  Astro.props;
+
 // Com build.format 'file', o pathname vem como /index.html ou /noticias/<slug>.html;
 // a URL canônica pública não tem extensão.
 const caminho = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '') || '/';
-const canonical = new URL(caminho, Astro.site);
-const tituloCompleto = titulo === 'OAB Rondônia' ? titulo : `${titulo} | OAB Rondônia`;
+const canonical = new URL(caminho, Astro.site).href;
+const tituloCompleto = titulo === NOME_SITE ? titulo : `${titulo} | ${NOME_SITE}`;
+const robots = !indexar || semIndice ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+
+const organizacao = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': new URL('/#organizacao', Astro.site).href,
+  name: NOME_ORGANIZACAO,
+  alternateName: 'OAB/RO',
+  url: new URL('/', Astro.site).href,
+  logo: new URL('/logo.svg', Astro.site).href,
+};
+const siteWeb = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': new URL('/#site', Astro.site).href,
+  name: NOME_SITE,
+  url: new URL('/', Astro.site).href,
+  inLanguage: 'pt-BR',
+  publisher: { '@id': organizacao['@id'] },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: { '@type': 'EntryPoint', urlTemplate: new URL('/busca?q={search_term_string}', Astro.site).href },
+    'query-input': 'required name=search_term_string',
+  },
+};
 ---
 
 <!doctype html>
@@ -22,19 +63,54 @@ const tituloCompleto = titulo === 'OAB Rondônia' ? titulo : `${titulo} | OAB Ro
     <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
     <link rel="canonical" href={canonical} />
-    {!indexar && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#0b2a4a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="generator" content={Astro.generator} />
+    <link rel="alternate" type="application/rss+xml" title={`Notícias – ${NOME_SITE}`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preconnect" href="https://midia-portal-oabro.ccdtecnologia.com" />
+
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={NOME_SITE} />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonical} />
+    {
+      imagem && (
+        <>
+          <meta property="og:image" content={imagem.url} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={imagem.alt} />
+        </>
+      )
+    }
+    {
+      artigo && (
+        <>
+          <meta property="article:published_time" content={artigo.publicadoEm.toISOString()} />
+          {artigo.atualizadoEm && <meta property="article:modified_time" content={artigo.atualizadoEm.toISOString()} />}
+          {artigo.secao && <meta property="article:section" content={artigo.secao} />}
+          {artigo.tags?.map((t) => <meta property="article:tag" content={t} />)}
+        </>
+      )
+    }
+    <meta name="twitter:card" content={imagem ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descricao} />
+    {imagem && <meta name="twitter:image" content={imagem.url} />}
+    {imagem && <meta name="twitter:image:alt" content={imagem.alt} />}
+
+    <JsonLd dados={[organizacao, siteWeb, ...dadosEstruturados]} />
+    <slot name="head" />
   </head>
   <body>
-    <header>
-      <a href="/">OAB Rondônia</a>
-    </header>
-    <main>
+    <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <Cabecalho caminhoAtual={caminho} />
+    <main id="conteudo" tabindex="-1">
       <slot />
     </main>
-    <footer>
-      <p>Ordem dos Advogados do Brasil, Seccional Rondônia</p>
-    </footer>
+    <Rodape />
   </body>
 </html>

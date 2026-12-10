@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import CartaoNoticia from './CartaoNoticia.astro';
+import Paginacao from './Paginacao.astro';
+import Trilha from './Trilha.astro';
+import { dadosTrilha } from '../lib/dados-estruturados';
+import { paginar, type Noticia } from '../lib/site';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  noticias: Noticia[];
+  pagina: number;
+  base: string;
+  trilha: { rotulo: string; href: string }[];
+}
+
+const { titulo, descricao, noticias, pagina, base, trilha } = Astro.props;
+const fatia = paginar(noticias, pagina);
+const tituloPagina = pagina > 1 ? `${titulo} – página ${pagina}` : titulo;
+const itensTrilha = [...trilha, { rotulo: tituloPagina, href: pagina > 1 ? `${base}/pagina/${pagina}` : base }];
+---
+
+<Base titulo={tituloPagina} descricao={descricao} dadosEstruturados={[dadosTrilha(itensTrilha, Astro.site!)]}>
+  <div class="cabecalho-pagina">
+    <div class="container">
+      <Trilha itens={itensTrilha} />
+      <h1>{tituloPagina}</h1>
+      <p>{descricao}</p>
+    </div>
+  </div>
+  <div class="container secao">
+    {
+      fatia.itens.length > 0 ? (
+        <ul class="grade-noticias">
+          {fatia.itens.map((n, i) => (
+            <li>
+              <CartaoNoticia noticia={n} prioritaria={pagina === 1 && i === 0} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Ainda não há notícias publicadas aqui.</p>
+      )
+    }
+    <Paginacao base={base} pagina={fatia.pagina} total={fatia.total} />
+  </div>
+</Base>

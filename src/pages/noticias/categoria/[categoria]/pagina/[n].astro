@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Listagem from '../../../../../components/Listagem.astro';
+import { noticiasOrdenadas, paginasExtras } from '../../../../../lib/site';
+
+export async function getStaticPaths() {
+  const categorias = await getCollection('categorias');
+  const caminhos = await Promise.all(
+    categorias.map(async (c) => {
+      const noticias = await noticiasOrdenadas((n) => n.data.categoria.id === c.id);
+      return paginasExtras(noticias.length).map((n) => ({
+        params: { categoria: c.id, n: String(n) },
+        props: { categoria: c, noticias },
+      }));
+    }),
+  );
+  return caminhos.flat();
+}
+
+const { categoria, noticias } = Astro.props;
+---
+
+<Listagem
+  titulo={categoria.data.nome}
+  descricao={`Notícias da OAB Rondônia na categoria ${categoria.data.nome}. ${categoria.data.descricao ?? ''}`.trim()}
+  noticias={noticias}
+  pagina={Number(Astro.params.n)}
+  base={`/noticias/categoria/${categoria.id}`}
+  trilha={[
+    { rotulo: 'Início', href: '/' },
+    { rotulo: 'Notícias', href: '/noticias' },
+  ]}
+/>

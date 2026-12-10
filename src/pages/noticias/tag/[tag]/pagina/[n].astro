@@ -1,0 +1,26 @@
+---
+import Listagem from '../../../../../components/Listagem.astro';
+import { tagsEmUso } from '../../../../../lib/tags';
+import { paginasExtras } from '../../../../../lib/site';
+
+export async function getStaticPaths() {
+  const tags = await tagsEmUso();
+  return [...tags].flatMap(([slug, grupo]) =>
+    paginasExtras(grupo.noticias.length).map((n) => ({ params: { tag: slug, n: String(n) }, props: grupo })),
+  );
+}
+
+const { nome, noticias } = Astro.props;
+---
+
+<Listagem
+  titulo={`Notícias sobre ${nome}`}
+  descricao={`Notícias da OAB Rondônia marcadas com o assunto "${nome}".`}
+  noticias={noticias}
+  pagina={Number(Astro.params.n)}
+  base={`/noticias/tag/${Astro.params.tag}`}
+  trilha={[
+    { rotulo: 'Início', href: '/' },
+    { rotulo: 'Notícias', href: '/noticias' },
+  ]}
+/>

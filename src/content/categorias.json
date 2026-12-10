@@ -1,0 +1,8 @@
+[
+  { "id": "institucional", "nome": "Institucional", "descricao": "Atos, eventos e ações da Seccional." },
+  { "id": "prerrogativas", "nome": "Prerrogativas", "descricao": "Defesa das prerrogativas da advocacia." },
+  { "id": "eventos", "nome": "Eventos", "descricao": "Cursos, palestras e solenidades." },
+  { "id": "comissoes", "nome": "Comissões", "descricao": "Atividades das comissões temáticas." },
+  { "id": "subsecoes", "nome": "Subseções", "descricao": "Notícias das subseções no interior do estado." },
+  { "id": "servicos", "nome": "Serviços", "descricao": "Serviços e benefícios para a advocacia." }
+]

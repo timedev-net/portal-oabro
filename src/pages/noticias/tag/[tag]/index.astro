@@ -1,0 +1,23 @@
+---
+import Listagem from '../../../../components/Listagem.astro';
+import { tagsEmUso } from '../../../../lib/tags';
+
+export async function getStaticPaths() {
+  const tags = await tagsEmUso();
+  return [...tags].map(([slug, grupo]) => ({ params: { tag: slug }, props: grupo }));
+}
+
+const { nome, noticias } = Astro.props;
+---
+
+<Listagem
+  titulo={`Notícias sobre ${nome}`}
+  descricao={`Notícias da OAB Rondônia marcadas com o assunto "${nome}".`}
+  noticias={noticias}
+  pagina={1}
+  base={`/noticias/tag/${Astro.params.tag}`}
+  trilha={[
+    { rotulo: 'Início', href: '/' },
+    { rotulo: 'Notícias', href: '/noticias' },
+  ]}
+/>

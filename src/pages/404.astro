@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { MENU } from '../lib/site';
+---
+
+<Base titulo="Página não encontrada" descricao="A página procurada não existe ou mudou de endereço." semIndice>
+  <div class="container secao nao-encontrada">
+    <p class="codigo">Erro 404</p>
+    <h1>Página não encontrada</h1>
+    <p>O endereço pode ter mudado ou a página foi removida. Tente a busca ou um dos atalhos abaixo.</p>
+    <form action="/busca" method="get" role="search">
+      <label for="q">Buscar no portal</label>
+      <input id="q" name="q" type="search" autocomplete="off" />
+      <button type="submit">Buscar</button>
+    </form>
+    <ul>
+      <li><a href="/">Página inicial</a></li>
+      {
+        MENU.map((item) => (
+          <li>
+            <a href={item.href}>{item.rotulo}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .nao-encontrada {
+    max-inline-size: 46rem;
+  }
+
+  .codigo {
+    color: var(--cor-destaque);
+    font-weight: 600;
+    margin: 0;
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 1.5rem;
+  }
+
+  label {
+    flex-basis: 100%;
+    font-weight: 600;
+  }
+
+  input {
+    border: 1px solid var(--cor-texto-suave);
+    border-radius: var(--raio);
+    flex: 1;
+    font: inherit;
+    min-inline-size: 12rem;
+    padding: 0.625rem 0.75rem;
+  }
+
+  button {
+    background: var(--cor-primaria);
+    border: 0;
+    border-radius: var(--raio);
+    color: #fff;
+    font: inherit;
+    padding: 0.625rem 1.25rem;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.5rem;
+    padding-inline-start: 1.25rem;
+  }
+</style>

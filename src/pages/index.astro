@@ -1,31 +1,112 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import CartaoNoticia from '../components/CartaoNoticia.astro';
+import ImagemCapa from '../components/ImagemCapa.astro';
+import { formatarData, noticiasOrdenadas, NOME_SITE } from '../lib/site';
 
-const noticias = (await getCollection('noticias')).sort(
-  (a, b) => b.data.dataPublicacao.valueOf() - a.data.dataPublicacao.valueOf(),
-);
-const formatoData = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'long',
-  timeZone: 'America/Porto_Velho',
-});
+const noticias = await noticiasOrdenadas();
+const destaques = noticias.filter((n) => n.data.destaque);
+const principal = destaques[0] ?? noticias[0];
+const ultimas = noticias.filter((n) => n.id !== principal?.id).slice(0, 6);
 ---
 
-<Base titulo="OAB Rondônia" descricao="Portal institucional da Ordem dos Advogados do Brasil, Seccional Rondônia.">
-  <h1>OAB Rondônia</h1>
-  <section aria-labelledby="ultimas">
-    <h2 id="ultimas">Últimas notícias</h2>
-    <ul>
-      {
-        noticias.map((noticia) => (
-          <li>
-            <a href={`/noticias/${noticia.id}`}>{noticia.data.titulo}</a>
-            <time datetime={noticia.data.dataPublicacao.toISOString()}>
-              {formatoData.format(noticia.data.dataPublicacao)}
-            </time>
-          </li>
-        ))
-      }
-    </ul>
+<Base titulo={NOME_SITE}>
+  <h1 class="visualmente-oculto">OAB Rondônia: notícias e serviços para a advocacia</h1>
+
+  {
+    principal && (
+      <section class="destaque" aria-labelledby="titulo-destaque">
+        <div class="container destaque__grade">
+          <ImagemCapa
+            class="destaque__imagem"
+            capa={principal.data.capa}
+            tamanhos="(min-width: 60rem) 40rem, 100vw"
+            prioritaria
+          />
+          <div class="destaque__texto">
+            <p class="destaque__rotulo">Destaque</p>
+            <h2 id="titulo-destaque">
+              <a href={`/noticias/${principal.id}`}>{principal.data.titulo}</a>
+            </h2>
+            <p>{principal.data.resumo}</p>
+            <p class="meta">
+              <time datetime={principal.data.dataPublicacao.toISOString()}>
+                {formatarData(principal.data.dataPublicacao)}
+              </time>
+            </p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="container secao" aria-labelledby="titulo-ultimas">
+    <h2 id="titulo-ultimas" class="titulo-secao">Últimas notícias</h2>
+    {
+      ultimas.length > 0 ? (
+        <ul class="grade-noticias">
+          {ultimas.map((n) => (
+            <li>
+              <CartaoNoticia noticia={n} nivel={3} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Ainda não há outras notícias publicadas.</p>
+      )
+    }
+    <p class="ver-todas"><a href="/noticias">Ver todas as notícias</a></p>
   </section>
 </Base>
+
+<style>
+  .destaque {
+    background: var(--cor-fundo-suave);
+    border-block-end: 1px solid var(--cor-borda);
+    padding-block: 2.5rem;
+  }
+
+  .destaque__grade {
+    align-items: center;
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 60rem) {
+    .destaque__grade {
+      grid-template-columns: 1.15fr 1fr;
+    }
+  }
+
+  :global(.destaque__imagem) {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--raio);
+    inline-size: 100%;
+    object-fit: cover;
+  }
+
+  .destaque__rotulo {
+    color: var(--cor-destaque);
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .destaque h2 {
+    font-size: clamp(1.625rem, 1.1rem + 2vw, 2.25rem);
+    margin: 0.5rem 0 1rem;
+  }
+
+  .destaque h2 a {
+    color: var(--cor-texto);
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.15em;
+  }
+
+  .destaque p {
+    margin-block: 0 0.75rem;
+  }
+
+  .ver-todas {
+    margin-block-start: 2rem;
+  }
+</style>
