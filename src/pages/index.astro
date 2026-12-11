@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import CarrosselDestaques from '../components/CarrosselDestaques.astro';
 import CartaoNoticia from '../components/CartaoNoticia.astro';
 import FeedInstagram from '../components/FeedInstagram.astro';
+import IconeWhatsapp from '../components/IconeWhatsapp.astro';
 import { LIGUE_DIRETO, noticiasOrdenadas, NOME_SITE, SERVICOS_DESTAQUE, SLOGAN } from '../lib/site';
 
 const noticias = await noticiasOrdenadas();
@@ -33,6 +34,7 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
             <li>
               <span class="ligue__rotulo">{c.rotulo}</span>
               <a href={c.whatsapp} class="ligue__numero" aria-label={`${c.rotulo}: ${c.telefone}, pelo WhatsApp`}>
+                <IconeWhatsapp />
                 {c.telefone}
               </a>
               <span class="ligue__canal">Atendimento pelo WhatsApp</span>
@@ -157,7 +159,10 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
   }
 
   .ligue__numero {
+    align-items: center;
     color: var(--cor-primaria);
+    display: inline-flex;
+    gap: 0.375em;
     font-size: clamp(1rem, 0.8rem + 0.8vw, 1.25rem);
     font-weight: 800;
     text-decoration: none;

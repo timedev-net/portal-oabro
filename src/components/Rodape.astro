@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import IconeWhatsapp from './IconeWhatsapp.astro';
 import { ASSINATURA, LIGUE_DIRETO, NOME_ORGANIZACAO, URL_PLATAFORMA } from '../lib/site';
 
 const institucionais = (await getCollection('paginas', (p) => p.data.noRodape)).sort(
@@ -38,6 +39,7 @@ const ano = new Date().getFullYear();
             <li>
               <span class="rodape__contato-rotulo">{c.rotulo}</span>
               <a href={c.whatsapp} aria-label={`${c.rotulo}: ${c.telefone}, pelo WhatsApp`}>
+                <IconeWhatsapp />
                 {c.telefone}
               </a>
             </li>
@@ -136,7 +138,11 @@ const ano = new Date().getFullYear();
   }
 
   .rodape__contatos a {
+    align-items: center;
+    display: inline-flex;
     font-weight: 700;
+    gap: 0.375em;
+    justify-self: start;
     text-decoration: none;
   }
 
