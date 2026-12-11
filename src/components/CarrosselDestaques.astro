@@ -1,0 +1,432 @@
+---
+/**
+ * Carrossel do topo da home com as notícias mais recentes (padrão "carousel" do WAI-ARIA APG).
+ * Sem JavaScript, a trilha rola na horizontal com encaixe (scroll-snap) e todo o conteúdo fica acessível.
+ * Com JavaScript, ganha rolagem automática, botões, pontos e pausa.
+ */
+import ImagemCapa from './ImagemCapa.astro';
+import { formatarData, type Noticia } from '../lib/site';
+
+interface Props {
+  noticias: Noticia[];
+}
+
+const { noticias } = Astro.props;
+const total = noticias.length;
+---
+
+<section class="hero fundo-escuro" aria-roledescription="carrossel" aria-label="Notícias em destaque" data-carrossel>
+  <div class="container hero__controles" hidden>
+    <button class="hero__botao" type="button" data-pausa aria-pressed="false" aria-label="Pausar rolagem automática">
+      <svg class="hero__icone-pausa" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="5" width="4" height="14"></rect>
+        <rect x="14" y="5" width="4" height="14"></rect>
+      </svg>
+      <svg class="hero__icone-tocar" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7 4.5v15l12-7.5z"></path>
+      </svg>
+    </button>
+    <button class="hero__botao" type="button" data-anterior aria-label="Notícia anterior">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 5-7 7 7 7"></path>
+      </svg>
+    </button>
+    <button class="hero__botao" type="button" data-proxima aria-label="Próxima notícia">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 5 7 7-7 7"></path>
+      </svg>
+    </button>
+    <ul class="hero__pontos">
+      {
+        noticias.map((_, i) => (
+          <li>
+            <button
+              class="hero__ponto"
+              type="button"
+              data-ponto={i}
+              aria-label={`Ir para a notícia ${i + 1} de ${total}`}
+              aria-current={i === 0 ? 'true' : 'false'}
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="hero__trilha" aria-live="off">
+    {
+      noticias.map((n, i) => (
+        <article class="hero__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} de ${total}`}>
+          <ImagemCapa
+            class="hero__foto"
+            capa={n.data.capa}
+            tamanhos="(min-width: 64rem) 62vw, 100vw"
+            prioritaria={i === 0}
+          />
+          <img
+            class="hero__grafismo"
+            src="/grafismo-hero.svg"
+            alt=""
+            width="1440"
+            height="1440"
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+          <div class="container hero__conteudo">
+            <div class="hero__texto">
+              <p class="kicker">
+                Destaque · {i + 1} de {total}
+              </p>
+              <h2>
+                <a href={`/noticias/${n.id}`}>{n.data.titulo}</a>
+              </h2>
+              <p class="hero__resumo">{n.data.resumo}</p>
+              <p class="hero__meta">
+                <time datetime={n.data.dataPublicacao.toISOString()}>{formatarData(n.data.dataPublicacao)}</time>
+              </p>
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const INTERVALO = 7000;
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-carrossel]')) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const trilha = raiz.querySelector<HTMLElement>('.hero__trilha');
+    const controles = raiz.querySelector<HTMLElement>('.hero__controles');
+    const pausa = raiz.querySelector<HTMLButtonElement>('[data-pausa]');
+    if (!trilha || !controles || !pausa) return;
+    const slides = [...trilha.children] as HTMLElement[];
+    if (slides.length < 2) return;
+    const pontos = [...raiz.querySelectorAll<HTMLButtonElement>('[data-ponto]')];
+
+    const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let atual = 0;
+    let pausadoPeloUsuario = reduzido;
+    let pausadoPorInteracao = false;
+    let relogio: ReturnType<typeof setInterval> | undefined;
+
+    raiz.classList.add('hero--js');
+    controles.hidden = false;
+
+    const marcar = (i: number) => {
+      atual = i;
+      slides.forEach((s, j) => (s.inert = j !== i));
+      pontos.forEach((p, j) => p.setAttribute('aria-current', String(j === i)));
+    };
+
+    const ir = (i: number) => {
+      const n = (i + slides.length) % slides.length;
+      trilha.scrollTo({ left: n * trilha.clientWidth, behavior: reduzido ? 'auto' : 'smooth' });
+      marcar(n);
+    };
+
+    const agendar = () => {
+      clearInterval(relogio);
+      relogio = undefined;
+      if (pausadoPeloUsuario || pausadoPorInteracao || document.hidden) return;
+      relogio = setInterval(() => ir(atual + 1), INTERVALO);
+    };
+
+    const atualizarPausa = () => {
+      pausa.setAttribute('aria-pressed', String(pausadoPeloUsuario));
+      pausa.setAttribute(
+        'aria-label',
+        pausadoPeloUsuario ? 'Retomar rolagem automática' : 'Pausar rolagem automática',
+      );
+      agendar();
+    };
+
+    // Acompanha a rolagem manual (dedo, trackpad) para manter pontos e foco coerentes.
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (e.isIntersecting) marcar(slides.indexOf(e.target as HTMLElement));
+        }
+      },
+      { root: trilha, threshold: 0.6 },
+    );
+    slides.forEach((s) => observador.observe(s));
+
+    pausa.addEventListener('click', () => {
+      pausadoPeloUsuario = !pausadoPeloUsuario;
+      atualizarPausa();
+    });
+    raiz.querySelector('[data-anterior]')?.addEventListener('click', () => {
+      ir(atual - 1);
+      agendar();
+    });
+    raiz.querySelector('[data-proxima]')?.addEventListener('click', () => {
+      ir(atual + 1);
+      agendar();
+    });
+    pontos.forEach((p, i) =>
+      p.addEventListener('click', () => {
+        ir(i);
+        agendar();
+      }),
+    );
+    controles.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      ir(atual + (e.key === 'ArrowRight' ? 1 : -1));
+      agendar();
+    });
+
+    // Pausa enquanto a pessoa lê ou navega dentro do carrossel.
+    const segurar = () => {
+      pausadoPorInteracao = true;
+      agendar();
+    };
+    const soltar = () => {
+      pausadoPorInteracao = raiz.matches(':hover') || raiz.contains(document.activeElement);
+      agendar();
+    };
+    raiz.addEventListener('mouseenter', segurar);
+    raiz.addEventListener('mouseleave', soltar);
+    raiz.addEventListener('focusin', segurar);
+    raiz.addEventListener('focusout', (e) => {
+      if (!raiz.contains(e.relatedTarget as Node | null)) soltar();
+    });
+    document.addEventListener('visibilitychange', agendar);
+    addEventListener('resize', () => trilha.scrollTo({ left: atual * trilha.clientWidth }));
+
+    marcar(0);
+    atualizarPausa();
+  }
+</script>
+
+<style>
+  .hero {
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hero__trilha {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+  }
+
+  /* Com os controles disponíveis, a barra de rolagem horizontal sai de cena. */
+  .hero--js .hero__trilha {
+    scrollbar-width: none;
+  }
+
+  .hero--js .hero__trilha::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* overflow: clip impede o grafismo de um slide de aparecer no vizinho. */
+  .hero__slide {
+    flex: 0 0 100%;
+    overflow: clip;
+    position: relative;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  :global(.hero__foto) {
+    aspect-ratio: 16 / 9;
+    display: block;
+    inline-size: 100%;
+    object-fit: cover;
+  }
+
+  .hero__grafismo {
+    display: none;
+  }
+
+  .hero__conteudo {
+    padding-block: 2rem 1.5rem;
+    position: relative;
+  }
+
+  .hero h2 {
+    font-size: clamp(1.875rem, 1.3rem + 2vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 0 0 1.25rem;
+    text-transform: uppercase;
+  }
+
+  /* O corte de linhas fica no link: o contorno de foco dele não é recortado. */
+  .hero h2 a {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    color: inherit;
+    display: -webkit-box;
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .hero h2 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--cor-amarelo);
+    text-decoration-thickness: 4px;
+  }
+
+  .hero__resumo {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    display: -webkit-box;
+    font-size: 1.125rem;
+    margin: 0 0 1rem;
+    max-inline-size: 34rem;
+    overflow: hidden;
+  }
+
+  .hero__meta {
+    border-inline-start: 4px solid var(--cor-amarelo);
+    color: var(--cor-sobre-escuro-suave);
+    font-size: 0.9375rem;
+    margin: 0;
+    padding-inline-start: 0.75rem;
+  }
+
+  /* Controles: no celular ficam abaixo do texto; no desktop, no pé da área azul. */
+  .hero__controles {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    inline-size: 100%;
+    order: 1;
+    padding-block-end: 2rem;
+  }
+
+  .hero__controles[hidden] {
+    display: none;
+  }
+
+  .hero__botao {
+    align-items: center;
+    background: var(--cor-primaria-escura);
+    border: 0;
+    border-radius: var(--raio);
+    block-size: 2.75rem;
+    color: var(--cor-sobre-primaria);
+    cursor: pointer;
+    display: inline-flex;
+    inline-size: 2.75rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .hero__botao:hover {
+    background: var(--cor-primaria-clara);
+  }
+
+  .hero__icone-tocar,
+  .hero__botao[aria-pressed='true'] .hero__icone-pausa {
+    display: none;
+  }
+
+  .hero__botao[aria-pressed='true'] .hero__icone-tocar {
+    display: block;
+  }
+
+  .hero__pontos {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0 0 0 0.5rem;
+    padding: 0;
+  }
+
+  /* Área de toque de 44px; o traço visível é desenhado no ::before. */
+  .hero__ponto {
+    background: transparent;
+    border: 0;
+    block-size: 2.75rem;
+    cursor: pointer;
+    inline-size: 1.75rem;
+    padding: 0;
+    position: relative;
+  }
+
+  @media (min-width: 40rem) {
+    .hero__ponto {
+      inline-size: 2.25rem;
+    }
+  }
+
+  .hero__ponto::before {
+    background: var(--cor-sobre-escuro-suave);
+    block-size: 4px;
+    content: '';
+    inset-block-start: calc(50% - 2px);
+    inset-inline: 0.125rem;
+    position: absolute;
+  }
+
+  .hero__ponto[aria-current='true']::before {
+    background: var(--cor-amarelo);
+    block-size: 6px;
+    inset-block-start: calc(50% - 3px);
+  }
+
+  @media (min-width: 64rem) {
+    .hero__slide {
+      display: flex;
+      min-block-size: 36rem;
+    }
+
+    :global(.hero__foto) {
+      aspect-ratio: auto;
+      block-size: 100%;
+      inline-size: 62%;
+      inset-block: 0;
+      inset-inline-end: 0;
+      position: absolute;
+    }
+
+    /* Círculo azul, cunha verde e amarelo; a cunha recortada deixa ver a foto. */
+    .hero__grafismo {
+      block-size: auto;
+      display: block;
+      inline-size: 72rem;
+      inset-block-start: 50%;
+      inset-inline-start: calc(max(0px, (100% - var(--largura)) / 2) - 4rem);
+      max-inline-size: none;
+      position: absolute;
+      transform: translateY(-42%);
+    }
+
+    .hero__conteudo {
+      align-self: center;
+      inline-size: 100%;
+      padding-block: 4rem 6.5rem;
+    }
+
+    .hero__texto {
+      max-inline-size: 34rem;
+    }
+
+    /* O texto corrido fica sobre o azul; só o título grande avança sobre o verde. */
+    .hero__resumo {
+      max-inline-size: 17.5rem;
+    }
+
+    .hero__controles {
+      inset-block-end: 0;
+      inset-inline: 0;
+      padding-block-end: 2.5rem;
+      position: absolute;
+      z-index: 1;
+    }
+  }
+</style>

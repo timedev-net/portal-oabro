@@ -97,6 +97,41 @@ test('acesso à área do advogado fica visível no cabeçalho, inclusive no celu
   await expect(acesso).toHaveAttribute('href', /^https:\/\/[^/]+\/$/);
 });
 
+test('carrossel de destaques: até 5 slides, navegação pelos botões e pausa', async ({ page }) => {
+  await page.goto('/');
+  const carrossel = page.getByRole('region', { name: 'Notícias em destaque' });
+  const slides = carrossel.locator('[aria-roledescription="slide"]');
+  expect(await slides.count()).toBeGreaterThan(1);
+  expect(await slides.count()).toBeLessThanOrEqual(5);
+
+  const ponto = (n: number) => carrossel.getByRole('button', { name: new RegExp(`^Ir para a notícia ${n} de`) });
+  await expect(ponto(1)).toHaveAttribute('aria-current', 'true');
+  await carrossel.getByRole('button', { name: 'Próxima notícia' }).click();
+  await expect(ponto(2)).toHaveAttribute('aria-current', 'true');
+  await expect(slides.nth(0)).toHaveJSProperty('inert', true);
+
+  const pausa = carrossel.getByRole('button', { name: /rolagem automática/ });
+  await expect(pausa).toHaveAttribute('aria-pressed', 'false');
+  await pausa.click();
+  await expect(pausa).toHaveAttribute('aria-pressed', 'true');
+  await expect(pausa).toHaveAccessibleName('Retomar rolagem automática');
+});
+
+test('carrossel não roda sozinho com movimento reduzido', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const carrossel = page.getByRole('region', { name: 'Notícias em destaque' });
+  await expect(carrossel.getByRole('button', { name: /rolagem automática/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('cabeçalho cabe numa linha em 1024px', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'só no desktop');
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto('/');
+  const altura = await page.locator('.cabecalho__barra').evaluate((e) => e.getBoundingClientRect().height);
+  expect(altura).toBeLessThanOrEqual(100);
+});
+
 test('robots.txt bloqueia tudo enquanto o domínio é de homologação', async ({ request }) => {
   const r = await request.get('/robots.txt');
   expect(await r.text()).toContain('Disallow: /');

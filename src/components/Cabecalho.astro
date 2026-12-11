@@ -228,6 +228,33 @@ const ativo = (href: string) => caminhoAtual === href || caminhoAtual.startsWith
     }
   }
 
+  /* Notebooks (1024px a 1279px): marca e menu menores para caber numa linha só. */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .cabecalho__barra {
+      gap: 0.5rem 1rem;
+    }
+
+    .marca img {
+      block-size: 3rem;
+    }
+
+    .menu a {
+      font-size: 0.9375rem;
+      padding-inline: 0.5rem;
+    }
+  }
+
+  /* Telas muito estreitas: a marca encolhe para o botão de menu ficar ao lado. */
+  @media (max-width: 23.99rem) {
+    .cabecalho__barra {
+      gap: 0.5rem;
+    }
+
+    .marca img {
+      block-size: 2.25rem;
+    }
+  }
+
   @media (max-width: 63.99rem) {
     :global(.js) .menu:not(.menu--aberto) {
       display: none;
