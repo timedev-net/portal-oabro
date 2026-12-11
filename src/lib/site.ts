@@ -19,6 +19,45 @@ export const MENU = [
   { href: '/contato', rotulo: 'Contato' },
 ] as const;
 
+export const SLOGAN = ['Impulsiona.', 'Defende.', 'Cuida.'] as const;
+export const ASSINATURA = 'Uma Ordem presente. Uma advocacia cada vez mais forte.';
+
+/** Canais de atendimento por WhatsApp da faixa "Ligue direto" (home e rodapé). */
+export const LIGUE_DIRETO = [
+  { rotulo: 'Celeridade processual', telefone: '(69) 99283-4762' },
+  { rotulo: 'Prerrogativas', telefone: '(69) 98419-4540' },
+  { rotulo: 'Denunciar racismo', telefone: '(69) 99307-0054' },
+  { rotulo: 'Fiscalização', telefone: '(69) 99207-2982' },
+].map((c) => ({ ...c, whatsapp: `https://wa.me/55${c.telefone.replace(/\D/g, '')}` }));
+
+/** Atalhos de serviços da home. Os ícones ficam em public/icones. */
+export const SERVICOS_DESTAQUE = [
+  {
+    titulo: 'Inscrição e cadastro',
+    texto: 'Inscrição na Ordem, estágio, atualização cadastral e carteira profissional.',
+    href: '/servicos',
+    icone: '/icones/inscricao.svg',
+  },
+  {
+    titulo: 'Prerrogativas',
+    texto: 'Apoio imediato à advocacia quando as prerrogativas profissionais forem violadas.',
+    href: '/servicos',
+    icone: '/icones/prerrogativas.svg',
+  },
+  {
+    titulo: 'Certidões e documentos',
+    texto: 'Certidões, declarações e documentos emitidos pela Seccional.',
+    href: '/servicos',
+    icone: '/icones/certidoes.svg',
+  },
+  {
+    titulo: 'Ouvidoria',
+    texto: 'Sugestões, reclamações e elogios sobre os serviços da OAB/RO.',
+    href: '/ouvidoria',
+    icone: '/icones/ouvidoria.svg',
+  },
+] as const;
+
 const FUSO = 'America/Porto_Velho';
 const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: FUSO });
 export const formatarData = (d: Date) => formatoData.format(d);

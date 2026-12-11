@@ -11,10 +11,10 @@ const ativo = (href: string) => caminhoAtual === href || caminhoAtual.startsWith
 <header class="cabecalho">
   <div class="container cabecalho__barra">
     <a class="marca" href="/" aria-label="OAB Rondônia, página inicial">
-      <img src="/logo.svg" alt="" width="40" height="40" />
-      <span><strong>OAB</strong> Rondônia</span>
+      <img src="/logo.svg" alt="" width="236" height="56" />
     </a>
     <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-principal" hidden>
+      <span class="menu-botao__icone" aria-hidden="true"></span>
       Menu
     </button>
     <nav id="menu-principal" class="menu" aria-label="Principal">
@@ -28,8 +28,15 @@ const ativo = (href: string) => caminhoAtual === href || caminhoAtual.startsWith
             </li>
           ))
         }
-        <li>
-          <a href="/busca" aria-current={ativo('/busca') ? 'page' : undefined}>Buscar</a>
+        <li class="menu__busca">
+          <a href="/busca" aria-current={ativo('/busca') ? 'page' : undefined}>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5" stroke-linecap="round">
+              <circle cx="10.5" cy="10.5" r="6.5"></circle>
+              <path d="m15.5 15.5 5 5"></path>
+            </svg>
+            <span class="menu__busca-texto">Buscar</span>
+          </a>
         </li>
       </ul>
     </nav>
@@ -60,8 +67,11 @@ const ativo = (href: string) => caminhoAtual === href || caminhoAtual.startsWith
 
 <style>
   .cabecalho {
-    background: var(--cor-primaria);
-    color: var(--cor-sobre-primaria);
+    background: var(--cor-fundo);
+    border-block-end: 1px solid var(--cor-borda);
+    color: var(--cor-primaria);
+    position: relative;
+    z-index: 20;
   }
 
   .cabecalho__barra {
@@ -70,60 +80,111 @@ const ativo = (href: string) => caminhoAtual === href || caminhoAtual.startsWith
     flex-wrap: wrap;
     gap: 0.5rem 1.5rem;
     justify-content: space-between;
-    min-block-size: 4.5rem;
-    padding-block: 0.5rem;
+    min-block-size: 5rem;
+    padding-block: 0.75rem;
   }
 
   .marca {
-    align-items: center;
-    color: inherit;
     display: inline-flex;
-    font-size: 1.25rem;
-    gap: 0.625rem;
-    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .marca img {
+    block-size: 2.75rem;
+    display: block;
+    inline-size: auto;
   }
 
   .menu ul {
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: 0.125rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
   .menu a {
-    border-radius: var(--raio);
+    align-items: center;
     color: inherit;
-    display: block;
-    padding: 0.625rem 0.75rem;
+    display: flex;
+    font-weight: 700;
+    gap: 0.5rem;
+    padding: 0.75rem 0.625rem;
     text-decoration: none;
   }
 
   .menu a:hover {
-    background: rgb(255 255 255 / 0.12);
+    color: var(--cor-verde-texto);
   }
 
   .menu a[aria-current='page'] {
-    box-shadow: inset 0 -3px 0 #fff;
+    box-shadow: inset 0 -3px 0 var(--cor-verde);
   }
 
   .menu-botao {
+    align-items: center;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 0.6);
-    border-radius: var(--raio);
-    color: inherit;
+    border: 2px solid var(--cor-primaria);
+    color: var(--cor-primaria);
+    display: inline-flex;
     font: inherit;
+    font-weight: 700;
+    gap: 0.5rem;
     padding: 0.5rem 0.875rem;
   }
 
-  @media (min-width: 60rem) {
+  .menu-botao[hidden] {
+    display: none;
+  }
+
+  /* Três traços desenhados com bordas e sombras, sem imagem. */
+  .menu-botao__icone {
+    border-block: 2px solid currentColor;
+    block-size: 0.75rem;
+    inline-size: 1.125rem;
+    position: relative;
+  }
+
+  .menu-botao__icone::after {
+    background: currentColor;
+    block-size: 2px;
+    content: '';
+    inset-block-start: calc(50% - 1px);
+    inset-inline: 0;
+    position: absolute;
+  }
+
+  @media (min-width: 64rem) {
+    .cabecalho {
+      position: sticky;
+      inset-block-start: 0;
+    }
+
+    .marca img {
+      block-size: 3.5rem;
+    }
+
     .menu-botao {
       display: none;
     }
+
+    .menu__busca-texto {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
+
+    .menu__busca a {
+      padding-inline: 0.75rem;
+    }
   }
 
-  @media (max-width: 59.99rem) {
+  @media (max-width: 63.99rem) {
     :global(.js) .menu:not(.menu--aberto) {
       display: none;
     }
@@ -133,8 +194,14 @@ const ativo = (href: string) => caminhoAtual === href || caminhoAtual.startsWith
     }
 
     .menu ul {
+      align-items: stretch;
+      border-block-start: 1px solid var(--cor-borda);
       flex-direction: column;
-      padding-block-end: 0.5rem;
+      padding-block: 0.5rem;
+    }
+
+    .menu a[aria-current='page'] {
+      box-shadow: inset 3px 0 0 var(--cor-verde);
     }
   }
 </style>

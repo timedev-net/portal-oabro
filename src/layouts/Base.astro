@@ -1,5 +1,4 @@
 ---
-import '@fontsource-variable/inter/wght.css';
 import '../styles/global.css';
 import Cabecalho from '../components/Cabecalho.astro';
 import Rodape from '../components/Rodape.astro';
@@ -20,8 +19,18 @@ interface Props {
   semIndice?: boolean;
 }
 
-const { titulo, descricao = DESCRICAO_SITE, imagem, tipo = 'website', artigo, dadosEstruturados = [], semIndice } =
-  Astro.props;
+const {
+  titulo,
+  descricao = DESCRICAO_SITE,
+  imagem: imagemInformada,
+  tipo = 'website',
+  artigo,
+  dadosEstruturados = [],
+  semIndice,
+} = Astro.props;
+
+// Sem imagem própria, a página usa a arte padrão da identidade visual.
+const imagem = imagemInformada ?? { url: new URL('/og-padrao.jpg', Astro.site).href, alt: NOME_SITE };
 
 // Com build.format 'file', o pathname vem como /index.html ou /noticias/<slug>.html;
 // a URL canônica pública não tem extensão.
@@ -64,8 +73,11 @@ const siteWeb = {
     <meta name="description" content={descricao} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={robots} />
-    <meta name="theme-color" content="#0b2a4a" />
+    <meta name="theme-color" content="#002671" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/satoshi-variavel.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/tasa-explorer-bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={`Notícias – ${NOME_SITE}`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preconnect" href="https://midia-portal-oabro.ccdtecnologia.com" />

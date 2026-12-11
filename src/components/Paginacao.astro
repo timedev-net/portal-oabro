@@ -8,7 +8,11 @@ interface Props {
 
 const { base, pagina, total } = Astro.props;
 const url = (n: number) => (n === 1 ? base : `${base}/pagina/${n}`);
-const paginas = Array.from({ length: total }, (_, i) => i + 1);
+// Primeira, última e a vizinhança da atual; os saltos viram reticências.
+const visiveis = Array.from({ length: total }, (_, i) => i + 1).filter(
+  (n) => n === 1 || n === total || Math.abs(n - pagina) <= 1,
+);
+const paginas = visiveis.flatMap((n, i) => (i > 0 && n - visiveis[i - 1] > 1 ? (['…', n] as const) : [n]));
 ---
 
 {
@@ -24,7 +28,9 @@ const paginas = Array.from({ length: total }, (_, i) => i + 1);
         )}
         {paginas.map((n) => (
           <li>
-            {n === pagina ? (
+            {n === '…' ? (
+              <span class="paginacao__salto" aria-hidden="true">…</span>
+            ) : n === pagina ? (
               <a aria-current="page" href={url(n)}>
                 <span class="visualmente-oculto">Página </span>
                 {n}
@@ -63,11 +69,21 @@ const paginas = Array.from({ length: total }, (_, i) => i + 1);
   .paginacao a {
     border: 1px solid var(--cor-borda);
     border-radius: var(--raio);
+    font-weight: 700;
     display: block;
     min-inline-size: 2.75rem;
     padding: 0.625rem 0.875rem;
     text-align: center;
     text-decoration: none;
+  }
+
+  .paginacao a:hover {
+    border-color: var(--cor-primaria);
+  }
+
+  .paginacao__salto {
+    display: block;
+    padding: 0.625rem 0.25rem;
   }
 
   .paginacao a[aria-current='page'] {

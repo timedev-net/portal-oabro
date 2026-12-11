@@ -1,0 +1,9 @@
+Fontes da identidade visual da OAB Rondônia (manual de redirecionamento visual 2026).
+Arquivos convertidos para WOFF2 com subconjunto latino, sem outras alterações.
+
+satoshi-variavel.woff2, satoshi-variavel-italico.woff2
+  Satoshi, da Indian Type Foundry, distribuída pela Fontshare.
+  Licença: ITF Free Font License. https://www.fontshare.com/licenses/itf-ffl
+
+tasa-explorer-bold.woff2, tasa-explorer-black.woff2
+  TASA Explorer. Licença: SIL Open Font License 1.1. https://openfontlicense.org

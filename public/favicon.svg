@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="OAB/RO (logotipo provisório)">
-  <!-- Logotipo provisório: substituir pelo arquivo oficial da OAB/RO. -->
-  <rect width="64" height="64" rx="12" fill="#ffffff"/>
-  <rect x="6" y="6" width="52" height="52" rx="8" fill="none" stroke="#0b2a4a" stroke-width="3"/>
-  <text x="32" y="30" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#0b2a4a">OAB</text>
-  <text x="32" y="48" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#a51c30">RO</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="132.2 119.1 761.8 761.8"><defs><style> .cls-1 { fill: #fa0; } .cls-1, .cls-2, .cls-3 { fill-rule: evenodd; } .cls-2 { fill: #00943a; } .cls-3 { fill: #002671; } </style></defs><path class="cls-1" d="M554.84,594.65v272.22c-17.84,2.64-36.08,4.01-54.65,4.01s-36.81-1.37-54.65-4.01v-272.22l-235.66,136.06c-22.63-28.43-41.18-60.26-54.75-94.59l235.77-136.12,163.94,94.65Z"/><path class="cls-3" d="M390.89,500l-235.77-136.12c13.57-34.33,32.12-66.16,54.75-94.59l235.66,136.06V133.13c17.84-2.64,36.08-4.01,54.65-4.01s36.81,1.37,54.65,4.01V405.34l-163.94,94.65Z"/><path class="cls-2" d="M554.84,405.34l235.66-136.06c50.42,63.34,80.57,143.53,80.57,230.71s-30.14,167.37-80.57,230.72l-235.66-136.06v-189.31Z"/></svg>

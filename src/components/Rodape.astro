@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { NOME_ORGANIZACAO } from '../lib/site';
+import { ASSINATURA, LIGUE_DIRETO, NOME_ORGANIZACAO } from '../lib/site';
 
 const institucionais = (await getCollection('paginas', (p) => p.data.noRodape)).sort(
   (a, b) => a.data.ordem - b.data.ordem,
@@ -8,13 +8,15 @@ const institucionais = (await getCollection('paginas', (p) => p.data.noRodape)).
 const ano = new Date().getFullYear();
 ---
 
-<footer class="rodape">
+<footer class="rodape fundo-escuro">
   <div class="container rodape__grade">
-    <div>
+    <div class="rodape__marca">
+      <img src="/logo-negativo.svg" alt="OAB Rondônia" width="236" height="56" />
+      <p class="rodape__assinatura">{ASSINATURA}</p>
       <p class="rodape__nome">{NOME_ORGANIZACAO}</p>
-      <p>Portal em homologação. Conteúdo provisório.</p>
     </div>
-    <nav aria-label="Institucional">
+    <nav aria-labelledby="rodape-institucional">
+      <h2 id="rodape-institucional" class="rodape__titulo">Institucional</h2>
       <ul>
         {
           institucionais.map((p) => (
@@ -26,46 +28,125 @@ const ano = new Date().getFullYear();
         <li><a href="/rss.xml">Notícias por RSS</a></li>
       </ul>
     </nav>
+    <section aria-labelledby="rodape-atendimento">
+      <h2 id="rodape-atendimento" class="rodape__titulo">Atendimento</h2>
+      <p>Porto Velho, Rondônia</p>
+      <ul class="rodape__contatos">
+        {
+          LIGUE_DIRETO.map((c) => (
+            <li>
+              <span class="rodape__contato-rotulo">{c.rotulo}</span>
+              <a href={c.whatsapp} aria-label={`${c.rotulo}: ${c.telefone}, pelo WhatsApp`}>
+                {c.telefone}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p><a href="/contato" class="link-seta">Canais de atendimento</a></p>
+    </section>
   </div>
   <div class="container rodape__base">
     <p>© {ano} OAB/RO</p>
+    <p><a href="#conteudo">Voltar ao topo ↑</a></p>
   </div>
 </footer>
 
 <style>
   .rodape {
-    background: var(--cor-primaria);
+    background: var(--cor-primaria-escura);
     color: var(--cor-sobre-primaria);
-    margin-block-start: 3rem;
+    margin-block-start: 4rem;
+    position: relative;
+  }
+
+  .rodape::before {
+    background: linear-gradient(90deg, var(--cor-verde) 0 33.3%, var(--cor-amarelo) 33.3% 66.6%, var(--cor-primaria) 66.6%);
+    block-size: 6px;
+    content: '';
+    inset-block-start: 0;
+    inset-inline: 0;
+    position: absolute;
   }
 
   .rodape a {
     color: inherit;
   }
 
+  .rodape a:hover {
+    color: var(--cor-amarelo);
+  }
+
   .rodape__grade {
     display: grid;
-    gap: 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    padding-block: 2.5rem 1.5rem;
+    gap: 2.5rem;
+    padding-block: 3.5rem 2.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .rodape__grade {
+      grid-template-columns: 1.4fr 1fr 1fr;
+    }
+  }
+
+  .rodape__marca img {
+    block-size: 3.5rem;
+    inline-size: auto;
+  }
+
+  .rodape__assinatura {
+    font-family: var(--fonte-titulo);
+    font-size: 1.25rem;
+    line-height: 1.3;
+    margin-block-start: 1.25rem;
+    max-inline-size: 22rem;
   }
 
   .rodape__nome {
-    font-weight: 600;
+    color: var(--cor-sobre-escuro-suave);
+    font-size: 0.9375rem;
+  }
+
+  .rodape__titulo {
+    color: var(--cor-amarelo);
+    font-family: var(--fonte);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    margin: 0 0 1rem;
+    text-transform: uppercase;
   }
 
   .rodape ul {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.625rem;
     list-style: none;
-    margin: 0;
+    margin: 0 0 1rem;
     padding: 0;
   }
 
+  .rodape__contatos li {
+    display: grid;
+  }
+
+  .rodape__contato-rotulo {
+    color: var(--cor-sobre-escuro-suave);
+    font-size: 0.8125rem;
+  }
+
+  .rodape__contatos a {
+    font-weight: 700;
+    text-decoration: none;
+  }
+
   .rodape__base {
-    border-block-start: 1px solid rgb(255 255 255 / 0.25);
+    border-block-start: 1px solid rgb(255 255 255 / 0.2);
+    display: flex;
+    flex-wrap: wrap;
     font-size: 0.875rem;
-    padding-block: 1rem;
+    gap: 0.5rem 2rem;
+    justify-content: space-between;
+    padding-block: 1.25rem;
   }
 
   .rodape p {
