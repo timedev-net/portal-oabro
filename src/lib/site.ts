@@ -103,3 +103,11 @@ export { urlTransformada };
 export const API_PLATAFORMA = (
   import.meta.env.PUBLIC_API_PLATAFORMA || 'https://api-hmg-oabro.ccdtecnologia.com'
 ).replace(/\/+$/, '');
+
+/**
+ * Endereço da Plataforma OAB-RO (área do advogado), lido no build (`PUBLIC_URL_PLATAFORMA`). Enquanto o
+ * portal for de homologação, o padrão é o ambiente de HMG.
+ */
+export const URL_PLATAFORMA = `${(
+  import.meta.env.PUBLIC_URL_PLATAFORMA || 'https://hmg-oabro.ccdtecnologia.com'
+).replace(/\/+$/, '')}/`;

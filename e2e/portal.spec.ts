@@ -90,6 +90,13 @@ test('menu recolhível no celular abre, fecha com Esc e devolve o foco', async (
   await expect(botao).toBeFocused();
 });
 
+test('acesso à área do advogado fica visível no cabeçalho, inclusive no celular', async ({ page }) => {
+  await page.goto('/');
+  const acesso = page.getByRole('banner').getByRole('link', { name: 'Área do Advogado' });
+  await expect(acesso).toBeVisible();
+  await expect(acesso).toHaveAttribute('href', /^https:\/\/[^/]+\/$/);
+});
+
 test('robots.txt bloqueia tudo enquanto o domínio é de homologação', async ({ request }) => {
   const r = await request.get('/robots.txt');
   expect(await r.text()).toContain('Disallow: /');

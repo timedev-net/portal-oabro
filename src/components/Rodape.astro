@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { ASSINATURA, LIGUE_DIRETO, NOME_ORGANIZACAO } from '../lib/site';
+import { ASSINATURA, LIGUE_DIRETO, NOME_ORGANIZACAO, URL_PLATAFORMA } from '../lib/site';
 
 const institucionais = (await getCollection('paginas', (p) => p.data.noRodape)).sort(
   (a, b) => a.data.ordem - b.data.ordem,
@@ -25,6 +25,7 @@ const ano = new Date().getFullYear();
             </li>
           ))
         }
+        <li><a href={URL_PLATAFORMA}>Área do Advogado</a></li>
         <li><a href="/rss.xml">Notícias por RSS</a></li>
       </ul>
     </nav>
