@@ -1,47 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
+import CarrosselDestaques from '../components/CarrosselDestaques.astro';
 import CartaoNoticia from '../components/CartaoNoticia.astro';
 import FeedInstagram from '../components/FeedInstagram.astro';
-import ImagemCapa from '../components/ImagemCapa.astro';
-import { formatarData, LIGUE_DIRETO, noticiasOrdenadas, NOME_SITE, SERVICOS_DESTAQUE, SLOGAN } from '../lib/site';
+import { LIGUE_DIRETO, noticiasOrdenadas, NOME_SITE, SERVICOS_DESTAQUE, SLOGAN } from '../lib/site';
 
 const noticias = await noticiasOrdenadas();
-const destaques = noticias.filter((n) => n.data.destaque);
-const principal = destaques[0] ?? noticias[0];
-const ultimas = noticias.filter((n) => n.id !== principal?.id).slice(0, 6);
+// Carrossel com as 5 mais recentes; a grade mostra as 6 mais recentes (decisão editorial: pode repetir).
+const destaques = noticias.slice(0, 5);
+const ultimas = noticias.slice(0, 6);
 const [slogan1, slogan2, slogan3] = SLOGAN;
 ---
 
 <Base titulo={NOME_SITE}>
   <h1 class="visualmente-oculto">OAB Rondônia: notícias e serviços para a advocacia</h1>
 
-  {
-    principal && (
-      <section class="hero fundo-escuro" aria-labelledby="titulo-destaque">
-        <ImagemCapa
-          class="hero__foto"
-          capa={principal.data.capa}
-          tamanhos="(min-width: 64rem) 60vw, 100vw"
-          prioritaria
-        />
-        <img class="hero__grafismo" src="/grafismo-hero.svg" alt="" width="1440" height="1440" />
-        <div class="container hero__conteudo">
-          <div class="hero__texto">
-            <p class="kicker">Em defesa da cidadania · Destaque</p>
-            <h2 id="titulo-destaque">
-              <a href={`/noticias/${principal.id}`}>{principal.data.titulo}</a>
-            </h2>
-            <p class="hero__resumo">{principal.data.resumo}</p>
-            <p class="hero__meta">
-              <time datetime={principal.data.dataPublicacao.toISOString()}>
-                {formatarData(principal.data.dataPublicacao)}
-              </time>
-            </p>
-          </div>
-        </div>
-      </section>
-    )
-  }
+  {destaques.length > 0 && <CarrosselDestaques noticias={destaques} />}
 
   <section class="ligue" aria-labelledby="titulo-ligue">
     <div class="ligue__grade">
@@ -133,107 +107,6 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
 </Base>
 
 <style>
-  /* Hero: foto do destaque com o grafismo da identidade por cima. */
-  .hero {
-    background: var(--cor-primaria);
-    color: #fff;
-    overflow: hidden;
-    position: relative;
-  }
-
-  :global(.hero__foto) {
-    aspect-ratio: 16 / 9;
-    display: block;
-    inline-size: 100%;
-    object-fit: cover;
-  }
-
-  .hero__grafismo {
-    display: none;
-  }
-
-  .hero__conteudo {
-    padding-block: 2rem 2.5rem;
-    position: relative;
-  }
-
-  .hero h2 {
-    font-size: var(--texto-h1);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.05;
-    margin: 0 0 1.25rem;
-    text-transform: uppercase;
-  }
-
-  .hero h2 a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .hero h2 a:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--cor-amarelo);
-    text-decoration-thickness: 4px;
-  }
-
-  .hero__resumo {
-    font-size: 1.125rem;
-    margin: 0 0 1rem;
-    max-inline-size: 34rem;
-  }
-
-  .hero__meta {
-    border-inline-start: 4px solid var(--cor-amarelo);
-    color: var(--cor-sobre-escuro-suave);
-    font-size: 0.9375rem;
-    margin: 0;
-    padding-inline-start: 0.75rem;
-  }
-
-  @media (min-width: 64rem) {
-    .hero {
-      display: flex;
-      min-block-size: 36rem;
-    }
-
-    :global(.hero__foto) {
-      aspect-ratio: auto;
-      block-size: 100%;
-      inline-size: 62%;
-      inset-block: 0;
-      inset-inline-end: 0;
-      position: absolute;
-    }
-
-    /* Círculo azul, cunha verde e amarelo; a cunha recortada deixa ver a foto. */
-    .hero__grafismo {
-      block-size: auto;
-      display: block;
-      inline-size: 72rem;
-      inset-block-start: 50%;
-      inset-inline-start: calc(max(0px, (100% - var(--largura)) / 2) - 4rem);
-      max-inline-size: none;
-      position: absolute;
-      transform: translateY(-42%);
-    }
-
-    .hero__conteudo {
-      align-self: center;
-      inline-size: 100%;
-      padding-block: 4rem;
-    }
-
-    .hero__texto {
-      max-inline-size: 34rem;
-    }
-
-    /* O texto corrido fica sobre o azul; só o título grande avança sobre o verde. */
-    .hero__resumo {
-      max-inline-size: 17.5rem;
-    }
-  }
-
   /* Faixa "Ligue direto". */
   .ligue {
     border-block-end: 1px solid var(--cor-borda);
@@ -341,6 +214,33 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
 
     .ligue__lista li {
       padding: 1.25rem 1.5rem;
+    }
+
+    .ligue__numero {
+      white-space: nowrap;
+    }
+  }
+
+  /* Notebooks: colunas laterais mais estreitas para o telefone caber numa linha. */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .ligue__grade {
+      grid-template-columns: 8.5rem 1fr 12rem;
+    }
+
+    .ligue__titulo {
+      font-size: 1.25rem;
+    }
+
+    .ligue__lista li {
+      padding: 1rem;
+    }
+
+    .ligue__numero {
+      font-size: 1rem;
+    }
+
+    .ligue__ouvidoria {
+      font-size: 1.125rem;
     }
   }
 
