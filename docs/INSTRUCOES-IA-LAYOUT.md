@@ -25,6 +25,7 @@ Leia este arquivo antes de alterar o layout, os estilos, os componentes ou as p�
 | `src/components/Listagem.astro`     | Listagens de notícias (geral, categoria, tag). Usa `CartaoNoticia`, `Paginacao` e `Trilha`.     |
 | `src/components/CartaoNoticia.astro`| Cartão de notícia, usado na home, nas listagens e nas relacionadas.                             |
 | `src/components/ImagemCapa.astro`   | Imagem responsiva pelo `/cdn-cgi/image` do domínio de mídia.                                    |
+| `src/components/FeedInstagram.astro` | Feed do Instagram na home: script curto busca `PUBLIC_API_PLATAFORMA` + `/api/publico/instagram/feed` depois do carregamento; a seção fica oculta se o feed estiver desligado ou falhar. Só aceita imagens do domínio de mídia. |
 | `src/components/Trilha.astro`       | Trilha de navegação (breadcrumb).                                                               |
 | `src/pages/`                        | Rotas: home, notícias, institucionais (`[pagina].astro`), busca (Pagefind), RSS, robots e 404.  |
 | `public/`                           | `logo.svg` e `favicon.svg` (provisórios) e `_headers` (segurança e `noindex` nos `pages.dev`).   |
@@ -72,6 +73,7 @@ Ajustes visuais que valem só para o site ficam em `src/` e não exigem nada da 
 - Evite deslocamento de layout: imagens com `width` e `height`, fontes self-hosted (`@fontsource-variable`).
 - Não adicione JavaScript de cliente sem necessidade. O site é estático e o menu já funciona sem script.
 - Não carregue fontes, scripts ou imagens de terceiros. A mídia vem de `midia-portal-oabro.ccdtecnologia.com`.
+- Exceção controlada: o feed do Instagram (spec 116 da Plataforma) faz um `fetch` sem cookies à API da Plataforma (`PUBLIC_API_PLATAFORMA`, padrão `https://api-hmg-oabro.ccdtecnologia.com`; defina no Pages ao trocar de ambiente). As imagens continuam vindo do domínio de mídia.
 
 ### Rotas, SEO e cache
 

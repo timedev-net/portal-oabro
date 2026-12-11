@@ -1,0 +1,233 @@
+---
+/**
+ * Feed do Instagram da OAB/RO (spec 116 da Plataforma OAB-RO).
+ *
+ * O site continua estático: depois do carregamento, um script curto lê o feed público da
+ * Plataforma (`GET /api/publico/instagram/feed`, só cache, sem cookies). A seção nasce oculta e só
+ * aparece se o feed estiver ativo; com erro, tempo esgotado ou feed desligado, nada muda na página.
+ * As imagens são cópias no domínio de mídia do portal: nada é carregado da Meta.
+ */
+import { DOMINIO_MIDIA } from '@oabro/conteudo-noticias';
+import { API_PLATAFORMA } from '../lib/site';
+
+const endpoint = `${API_PLATAFORMA}/api/publico/instagram/feed`;
+---
+
+<section
+  class="container secao instagram"
+  aria-labelledby="titulo-instagram"
+  data-feed-instagram
+  data-endpoint={endpoint}
+  data-midia={DOMINIO_MIDIA}
+  hidden
+>
+  <p class="kicker">Acompanhe a OAB/RO</p>
+  <h2 id="titulo-instagram" class="titulo-secao">No Instagram.</h2>
+  <ul class="instagram__lista" data-lista></ul>
+  <p class="instagram__perfil">
+    <a class="link-seta" data-perfil href="https://www.instagram.com/oabrondonia/" target="_blank" rel="noopener noreferrer">
+      Seguir <span data-usuario>@oabrondonia</span> no Instagram
+      <span class="visualmente-oculto">(abre em nova aba)</span>
+    </a>
+  </p>
+</section>
+
+<script>
+  type Post = {
+    id: string;
+    tipo: string;
+    legenda: string | null;
+    imagemUrl: string;
+    largura: number | null;
+    altura: number | null;
+    permalink: string;
+  };
+
+  const TEMPO_MAXIMO_MS = 5000;
+  const LEGENDA_MAX = 140;
+  const INSTAGRAM = 'https://www.instagram.com/';
+
+  const resumir = (texto: string, max: number) => {
+    const t = texto.replace(/\s+/g, ' ').trim();
+    return t.length > max ? `${t.slice(0, max - 1)}…` : t;
+  };
+
+  /** Só aceita imagens do domínio de mídia do portal e links do Instagram. */
+  function valido(p: unknown, midia: string): p is Post {
+    if (!p || typeof p !== 'object') return false;
+    const v = p as Record<string, unknown>;
+    return (
+      typeof v.id === 'string' &&
+      typeof v.imagemUrl === 'string' &&
+      v.imagemUrl.startsWith(`${midia}/`) &&
+      typeof v.permalink === 'string' &&
+      v.permalink.startsWith(INSTAGRAM) &&
+      (v.legenda === null || typeof v.legenda === 'string')
+    );
+  }
+
+  function item(p: Post) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.className = 'instagram__post';
+    a.href = p.permalink;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    const img = document.createElement('img');
+    img.src = p.imagemUrl;
+    img.width = p.largura && p.largura > 0 ? p.largura : 1080;
+    img.height = p.altura && p.altura > 0 ? p.altura : 1080;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    const legenda = p.legenda ? resumir(p.legenda, LEGENDA_MAX) : '';
+    // Com legenda, ela é o nome do link e a imagem é decorativa.
+    img.alt = legenda ? '' : 'Publicação da OAB/RO no Instagram';
+    const moldura = document.createElement('span');
+    moldura.className = 'instagram__moldura';
+    moldura.append(img);
+    if (p.tipo === 'VIDEO') {
+      const selo = document.createElement('span');
+      selo.className = 'instagram__selo';
+      selo.textContent = 'Vídeo';
+      moldura.append(selo);
+    }
+    a.append(moldura);
+    if (legenda) {
+      const texto = document.createElement('span');
+      texto.className = 'instagram__legenda';
+      texto.textContent = legenda;
+      a.append(texto);
+    }
+    const aviso = document.createElement('span');
+    aviso.className = 'visualmente-oculto';
+    aviso.textContent = ' (abre no Instagram em nova aba)';
+    a.append(aviso);
+    li.append(a);
+    return li;
+  }
+
+  async function carregar(secao: HTMLElement) {
+    const { endpoint, midia } = secao.dataset;
+    if (!endpoint || !midia) return;
+    try {
+      const r = await fetch(endpoint, {
+        credentials: 'omit',
+        signal: AbortSignal.timeout(TEMPO_MAXIMO_MS),
+      });
+      if (!r.ok) return;
+      const dados = (await r.json()) as Record<string, unknown>;
+      if (dados?.ativo !== true || !Array.isArray(dados.posts)) return;
+      const posts = dados.posts.filter((p): p is Post => valido(p, midia));
+      if (!posts.length) return;
+      const lista = secao.querySelector<HTMLElement>('[data-lista]');
+      if (!lista) return;
+      lista.replaceChildren(...posts.map(item));
+      const carrossel = dados.layout === 'CARROSSEL';
+      secao.dataset.layout = carrossel ? 'carrossel' : 'grade';
+      if (carrossel) {
+        // Faixa rolável: precisa receber foco e ter nome (WCAG 2.1.1).
+        lista.tabIndex = 0;
+        lista.setAttribute('aria-label', 'Publicações recentes no Instagram (role para ver mais)');
+      }
+      const conta = dados.conta as { username?: unknown; perfilUrl?: unknown } | undefined;
+      if (typeof conta?.username === 'string' && /^[A-Za-z0-9._]{1,30}$/.test(conta.username)) {
+        const usuario = secao.querySelector('[data-usuario]');
+        if (usuario) usuario.textContent = `@${conta.username}`;
+        const perfil = secao.querySelector<HTMLAnchorElement>('[data-perfil]');
+        if (perfil) perfil.href = `${INSTAGRAM}${conta.username}/`;
+      }
+      secao.hidden = false;
+    } catch {
+      // Feed indisponível: a seção continua oculta.
+    }
+  }
+
+  for (const secao of document.querySelectorAll<HTMLElement>('[data-feed-instagram]')) void carregar(secao);
+</script>
+
+<style>
+  .instagram__lista {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .instagram[data-layout='carrossel'] .instagram__lista {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-block-end: 0.75rem;
+    scroll-snap-type: x mandatory;
+  }
+
+  .instagram[data-layout='carrossel'] .instagram__lista > :global(li) {
+    flex: 0 0 min(80%, 16rem);
+    scroll-snap-align: start;
+  }
+
+  .instagram__lista:focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 4px;
+  }
+
+  .instagram__lista :global(.instagram__post) {
+    color: var(--cor-texto);
+    display: grid;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .instagram__lista :global(.instagram__moldura) {
+    aspect-ratio: 1;
+    background: var(--cor-fundo-suave);
+    display: block;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .instagram__lista :global(.instagram__moldura img) {
+    block-size: 100%;
+    display: block;
+    inline-size: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .instagram__lista :global(.instagram__selo) {
+    background: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    font-size: 0.75rem;
+    font-weight: 800;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    padding: 0.125rem 0.5rem;
+    position: absolute;
+  }
+
+  .instagram__lista :global(.instagram__legenda) {
+    display: -webkit-box;
+    font-size: 0.9375rem;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .instagram__lista :global(.instagram__post:hover .instagram__legenda) {
+    text-decoration: underline;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .instagram__lista :global(.instagram__post:hover img) {
+      transform: scale(1.04);
+    }
+  }
+
+  .instagram__perfil {
+    margin-block: 2rem 0;
+  }
+</style>
