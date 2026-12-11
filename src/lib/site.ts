@@ -94,3 +94,12 @@ export function imagemSocial(url: string) {
 }
 
 export { urlTransformada };
+
+/**
+ * Endereço da API da Plataforma OAB-RO, lido no build (`PUBLIC_API_PLATAFORMA`). Usado pelo feed do
+ * Instagram, que a página busca depois de carregar. Enquanto o portal for de homologação, o padrão é
+ * o backend de HMG.
+ */
+export const API_PLATAFORMA = (
+  import.meta.env.PUBLIC_API_PLATAFORMA || 'https://api-hmg-oabro.ccdtecnologia.com'
+).replace(/\/+$/, '');

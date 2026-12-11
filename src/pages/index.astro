@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import CartaoNoticia from '../components/CartaoNoticia.astro';
+import FeedInstagram from '../components/FeedInstagram.astro';
 import ImagemCapa from '../components/ImagemCapa.astro';
 import { formatarData, LIGUE_DIRETO, noticiasOrdenadas, NOME_SITE, SERVICOS_DESTAQUE, SLOGAN } from '../lib/site';
 
@@ -90,6 +91,8 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
     }
     <p class="ver-todas"><a href="/noticias" class="botao">Ver todas as notícias</a></p>
   </section>
+
+  <FeedInstagram />
 
   <section class="servicos" aria-labelledby="titulo-servicos">
     <div class="container secao">
