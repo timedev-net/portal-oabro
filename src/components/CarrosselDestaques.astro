@@ -62,16 +62,8 @@ const total = noticias.length;
           <ImagemCapa
             class="hero__foto"
             capa={n.data.capa}
-            tamanhos="(min-width: 64rem) 62vw, 100vw"
+            tamanhos="(min-width: 64rem) 68vw, 100vw"
             prioritaria={i === 0}
-          />
-          <img
-            class="hero__grafismo"
-            src="/grafismo-hero.svg"
-            alt=""
-            width="1440"
-            height="1440"
-            loading={i === 0 ? 'eager' : 'lazy'}
           />
           <div class="container hero__conteudo">
             <div class="hero__texto">
@@ -229,7 +221,6 @@ const total = noticias.length;
     display: none;
   }
 
-  /* overflow: clip impede o grafismo de um slide de aparecer no vizinho. */
   .hero__slide {
     flex: 0 0 100%;
     overflow: clip;
@@ -238,20 +229,49 @@ const total = noticias.length;
     scroll-snap-stop: always;
   }
 
+  /* Celular: brilho verde discreto no canto, sobre o azul da marca. */
+  .hero__slide {
+    background:
+      radial-gradient(70% 45% at 0% 100%, rgb(0 148 58 / 0.3), transparent 70%),
+      var(--cor-primaria);
+  }
+
   :global(.hero__foto) {
     aspect-ratio: 16 / 9;
     display: block;
     inline-size: 100%;
     object-fit: cover;
+    object-position: center 30%;
   }
 
-  .hero__grafismo {
-    display: none;
+  /* Celular: a foto se dissolve no azul do bloco de texto, sem linha dura. */
+  .hero__slide::after {
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(180deg, transparent 45%, rgb(0 38 113 / 0.7) 80%, var(--cor-primaria));
+    content: '';
+    inline-size: 100%;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    pointer-events: none;
+    position: absolute;
   }
 
   .hero__conteudo {
-    padding-block: 2rem 1.5rem;
+    margin-block-start: -1.5rem;
+    padding-block: 0 1.5rem;
     position: relative;
+    z-index: 1;
+  }
+
+  /* Faixa fina com as cores da identidade no pé do carrossel. */
+  .hero::after {
+    background: linear-gradient(90deg, var(--cor-verde) 0 33.3%, var(--cor-amarelo) 33.3% 66.6%, var(--cor-primaria-clara) 66.6%);
+    block-size: 4px;
+    content: '';
+    inset-block-end: 0;
+    inset-inline: 0;
+    position: absolute;
+    z-index: 2;
   }
 
   .hero h2 {
@@ -260,6 +280,7 @@ const total = noticias.length;
     letter-spacing: -0.02em;
     line-height: 1.1;
     margin: 0 0 1.25rem;
+    text-shadow: 0 2px 18px rgb(0 25 75 / 0.55);
     text-transform: uppercase;
   }
 
@@ -358,6 +379,17 @@ const total = noticias.length;
     position: relative;
   }
 
+  @media (max-width: 23.99rem) {
+    .hero__pontos {
+      gap: 0;
+      margin-inline-start: 0;
+    }
+
+    .hero__ponto {
+      inline-size: 1.375rem;
+    }
+  }
+
   @media (min-width: 40rem) {
     .hero__ponto {
       inline-size: 2.25rem;
@@ -381,52 +413,71 @@ const total = noticias.length;
 
   @media (min-width: 64rem) {
     .hero__slide {
+      background: var(--cor-primaria);
       display: flex;
       min-block-size: 36rem;
     }
 
+    /* Foto inteira à direita, sem recorte em curva: o degradê faz a transição para o azul. */
     :global(.hero__foto) {
       aspect-ratio: auto;
       block-size: 100%;
-      inline-size: 62%;
+      inline-size: 68%;
       inset-block: 0;
       inset-inline-end: 0;
       position: absolute;
     }
 
-    /* Círculo azul, cunha verde e amarelo; a cunha recortada deixa ver a foto. */
-    .hero__grafismo {
-      block-size: auto;
-      display: block;
-      inline-size: 72rem;
-      inset-block-start: 50%;
-      inset-inline-start: calc(max(0px, (100% - var(--largura)) / 2) - 4rem);
-      max-inline-size: none;
-      position: absolute;
-      transform: translateY(-42%);
+    /*
+     * Camadas, de cima para baixo: sombra no pé (assenta os controles), brilho verde e amarelo
+     * da identidade no lado do texto e a transição horizontal do azul sólido para a foto.
+     * O texto fica sempre na faixa em que o azul cobre pelo menos ~85%.
+     */
+    .hero__slide::after {
+      aspect-ratio: auto;
+      background:
+        linear-gradient(0deg, rgb(0 25 75 / 0.6), transparent 32%),
+        radial-gradient(45% 70% at 0% 100%, rgb(0 148 58 / 0.32), transparent 70%),
+        radial-gradient(35% 45% at 22% 0%, rgb(255 170 0 / 0.14), transparent 70%),
+        linear-gradient(
+          90deg,
+          var(--cor-primaria) 34%,
+          rgb(0 38 113 / 0.9) 46%,
+          rgb(0 38 113 / 0.45) 62%,
+          rgb(0 38 113 / 0.1) 78%,
+          transparent 90%
+        );
+      block-size: 100%;
+      inset: 0;
     }
 
     .hero__conteudo {
       align-self: center;
       inline-size: 100%;
+      margin-block-start: 0;
       padding-block: 4rem 6.5rem;
     }
 
     .hero__texto {
-      max-inline-size: 34rem;
+      max-inline-size: min(32rem, 44vw);
     }
 
-    /* O texto corrido fica sobre o azul; só o título grande avança sobre o verde. */
     .hero__resumo {
-      max-inline-size: 17.5rem;
+      max-inline-size: 26rem;
     }
 
     .hero__controles {
       inset-block-end: 0;
       inset-inline: 0;
       padding-block-end: 2.5rem;
+      pointer-events: none;
       position: absolute;
-      z-index: 1;
+      z-index: 3;
+    }
+
+    /* A barra ocupa a largura toda; só os botões capturam o clique. */
+    .hero__controles > * {
+      pointer-events: auto;
     }
   }
 </style>

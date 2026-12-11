@@ -124,13 +124,15 @@ test('carrossel não roda sozinho com movimento reduzido', async ({ page }) => {
   await expect(carrossel.getByRole('button', { name: /rolagem automática/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('cabeçalho cabe numa linha em 1024px', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'só no desktop');
-  await page.setViewportSize({ width: 1024, height: 800 });
-  await page.goto('/');
-  const altura = await page.locator('.cabecalho__barra').evaluate((e) => e.getBoundingClientRect().height);
-  expect(altura).toBeLessThanOrEqual(100);
-});
+for (const largura of [320, 360, 390, 768, 1024, 1280, 1440]) {
+  test(`cabeçalho com Área do Advogado cabe numa linha em ${largura}px`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'larguras definidas no perfil desktop');
+    await page.setViewportSize({ width: largura, height: 800 });
+    await page.goto('/');
+    const altura = await page.locator('.cabecalho__barra').evaluate((e) => e.getBoundingClientRect().height);
+    expect(altura).toBeLessThanOrEqual(100);
+  });
+}
 
 test('robots.txt bloqueia tudo enquanto o domínio é de homologação', async ({ request }) => {
   const r = await request.get('/robots.txt');
