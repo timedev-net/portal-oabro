@@ -347,8 +347,20 @@ const total = noticias.length;
     padding: 0;
   }
 
+  .hero__botao {
+    transition:
+      background-color var(--dur-rapida) ease,
+      transform var(--dur-rapida) ease;
+  }
+
   .hero__botao:hover {
     background: var(--cor-primaria-clara);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__botao:active {
+      transform: scale(0.92);
+    }
   }
 
   .hero__icone-tocar,
@@ -403,6 +415,17 @@ const total = noticias.length;
     inset-block-start: calc(50% - 2px);
     inset-inline: 0.125rem;
     position: absolute;
+  }
+
+  .hero__ponto::before {
+    transition:
+      background-color var(--dur-media) ease,
+      block-size var(--dur-media) var(--easing-saida),
+      inset-block-start var(--dur-media) var(--easing-saida);
+  }
+
+  .hero__ponto:hover::before {
+    background: var(--cor-sobre-primaria);
   }
 
   .hero__ponto[aria-current='true']::before {
@@ -478,6 +501,31 @@ const total = noticias.length;
     /* A barra ocupa a largura toda; só os botões capturam o clique. */
     .hero__controles > * {
       pointer-events: auto;
+    }
+
+    /*
+     * Parallax sutil: ao sair da tela, a foto desce mais devagar que a página. A timeline é a do
+     * próprio .hero, porque a trilha horizontal também é um contêiner de rolagem e "esconderia" a
+     * rolagem vertical. O deslocamento (25%) é menor que o trecho já rolado, então nunca abre vão.
+     */
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .hero {
+          view-timeline: --hero block;
+        }
+
+        :global(.hero__foto) {
+          animation: hero-parallax linear both;
+          animation-range: exit;
+          animation-timeline: --hero;
+        }
+      }
+    }
+  }
+
+  @keyframes hero-parallax {
+    to {
+      transform: translateY(25%);
     }
   }
 </style>

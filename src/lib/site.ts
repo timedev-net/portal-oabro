@@ -78,6 +78,13 @@ export const slugTag = (tag: string) =>
     .replace(/^-|-$/g, '');
 
 /** Fatia de uma listagem paginada; `pagina` começa em 1. */
+/**
+ * Nome da transição entre páginas que liga a imagem do cartão à capa da notícia. Precisa ser um
+ * identificador CSS válido e único na página: o navegador cancela a transição se dois elementos
+ * visíveis tiverem o mesmo nome.
+ */
+export const nomeTransicaoCapa = (id: string) => `capa-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+
 export function paginar<T>(itens: T[], pagina: number) {
   const total = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
   return { itens: itens.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA), pagina, total };

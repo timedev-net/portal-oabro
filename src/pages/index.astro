@@ -76,8 +76,8 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
       <h2 id="titulo-servicos" class="titulo-secao">A OAB mais perto de você.</h2>
       <ul class="servicos__grade">
         {
-          SERVICOS_DESTAQUE.map((s) => (
-            <li>
+          SERVICOS_DESTAQUE.map((s, i) => (
+            <li class="revelar" style={`--i: ${(i % 4) * 0.7}`}>
               <a class="servico" href={s.href}>
                 <img src={s.icone} alt="" width="64" height="64" loading="lazy" />
                 <h3 class="servico__titulo">{s.titulo}</h3>
@@ -93,11 +93,11 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
   <section class="manifesto fundo-escuro" aria-labelledby="titulo-manifesto">
     <div class="container manifesto__conteudo">
       <h2 id="titulo-manifesto" class="manifesto__titulo">
-        <span>{slogan1}</span>
-        <span>{slogan2}</span>
-        <span class="manifesto__cuida">{slogan3}</span>
+        <span style="--i: 0">{slogan1}</span>
+        <span style="--i: 1">{slogan2}</span>
+        <span class="manifesto__cuida" style="--i: 2">{slogan3}</span>
       </h2>
-      <div class="manifesto__texto">
+      <div class="manifesto__texto revelar" style="--i: 2">
         <p>
           A OAB Rondônia atua na defesa das prerrogativas, na valorização da advocacia e na garantia da cidadania em
           todo o estado.
@@ -168,8 +168,29 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
     text-decoration: none;
   }
 
+  .ligue__numero {
+    text-decoration-color: transparent;
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    transition: text-decoration-color var(--dur-media) ease;
+  }
+
   .ligue__numero:hover {
-    text-decoration: underline;
+    text-decoration-color: currentColor;
+  }
+
+  .ligue__ouvidoria {
+    transition: background-color var(--dur-media) ease;
+  }
+
+  .ligue__ouvidoria img {
+    transition: transform var(--dur-media) var(--easing-saida);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ligue__ouvidoria:hover img {
+      transform: rotate(-8deg) scale(1.08);
+    }
   }
 
   .ligue__canal {
@@ -261,18 +282,35 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
     font-weight: 700;
     padding: 0.9375rem 1.5rem;
     text-decoration: none;
+    transition:
+      background-color var(--dur-media) ease,
+      transform var(--dur-rapida) ease;
   }
 
   .botao::after {
     content: ' ↗';
+    display: inline-block;
+    transition: transform var(--dur-media) var(--easing-saida);
   }
 
   .botao:hover {
     background: var(--cor-primaria-escura);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .botao:hover::after {
+      transform: translate(3px, -3px);
+    }
+
+    .botao:active {
+      transform: scale(0.97);
+    }
+  }
+
   /* Serviços. */
   .servicos {
+    /* Véu da revelação na cor do fundo desta seção. */
+    --cor-veu: var(--cor-fundo-suave);
     background: var(--cor-fundo-suave);
   }
 
@@ -296,14 +334,32 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
     padding: 1.75rem 1.5rem;
     text-decoration: none;
     transition:
-      background-color 0.2s ease,
-      color 0.2s ease;
+      background-color var(--dur-media) ease,
+      border-color var(--dur-media) ease,
+      box-shadow var(--dur-media) var(--easing-saida),
+      color var(--dur-media) ease,
+      transform var(--dur-media) var(--easing-saida);
   }
 
   .servico:hover {
     background: var(--cor-primaria);
     border-block-end-color: var(--cor-amarelo);
     color: #fff;
+  }
+
+  .servico img {
+    transition: transform var(--dur-lenta) var(--easing-saida);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .servico:hover {
+      box-shadow: var(--sombra);
+      transform: translateY(-4px);
+    }
+
+    .servico:hover img {
+      transform: translateY(-3px) scale(1.06);
+    }
   }
 
   .servico:focus-visible {
@@ -321,6 +377,8 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
 
   /* Manifesto. */
   .manifesto {
+    /* Sobre o gradiente em movimento, um véu sólido apareceria como um retângulo: aqui o texto só sobe. */
+    --cor-veu: transparent;
     background: var(--cor-primaria);
     color: #fff;
     overflow: hidden;
@@ -338,11 +396,72 @@ const [slogan1, slogan2, slogan3] = SLOGAN;
       inset-block-start: -10rem;
       inset-inline-end: -10rem;
       position: absolute;
+      z-index: 1;
+    }
+  }
+
+  /*
+   * Gradiente de malha: manchas nos tons da marca que derivam devagar atrás do texto. Os tons ficam
+   * escuros o bastante para o branco e o amarelo manterem contraste AA em qualquer ponto da animação.
+   * Anima só transform (camada própria, sem repintar a cada quadro).
+   */
+  .manifesto::after {
+    background:
+      radial-gradient(28% 38% at 18% 28%, rgb(29 63 143 / 0.9), transparent 70%),
+      radial-gradient(24% 34% at 78% 72%, rgb(0 148 58 / 0.22), transparent 70%),
+      radial-gradient(30% 40% at 62% 18%, rgb(0 25 75 / 0.8), transparent 70%),
+      radial-gradient(22% 30% at 32% 82%, rgb(29 63 143 / 0.7), transparent 70%);
+    content: '';
+    inset: -25%;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .manifesto::after {
+      animation: malha 26s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    /* Tipografia cinética: cada linha do slogan entra de um ponto e assenta em sequência. */
+    @supports (animation-timeline: view()) {
+      .manifesto__titulo span {
+        animation: slogan-entra linear both;
+        animation-range: entry calc(var(--i) * 10%) cover calc(20% + var(--i) * 8%);
+        animation-timeline: view();
+      }
+
+      .manifesto__cuida {
+        transform-origin: 0 100%;
+      }
+    }
+  }
+
+  @keyframes malha {
+    0% {
+      transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    50% {
+      transform: translate(6%, -4%) rotate(8deg) scale(1.08);
+    }
+    100% {
+      transform: translate(-5%, 5%) rotate(-6deg) scale(1.02);
+    }
+  }
+
+  @keyframes slogan-entra {
+    from {
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(-1.5rem);
+    }
+    to {
+      clip-path: inset(0 -0.2em 0 0);
     }
   }
 
   .manifesto__conteudo {
     display: grid;
+    z-index: 2;
     gap: 2rem;
     padding-block: 4.5rem;
     position: relative;

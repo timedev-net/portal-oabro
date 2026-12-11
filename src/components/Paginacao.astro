@@ -75,9 +75,13 @@ const paginas = visiveis.flatMap((n, i) => (i > 0 && n - visiveis[i - 1] > 1 ? (
     padding: 0.625rem 0.875rem;
     text-align: center;
     text-decoration: none;
+    transition:
+      background-color var(--dur-media) ease,
+      border-color var(--dur-media) ease;
   }
 
   .paginacao a:hover {
+    background: var(--cor-fundo-suave);
     border-color: var(--cor-primaria);
   }
 
