@@ -13,7 +13,7 @@ capa:
   credito: 'Arte: exemplo provisório'
   largura: 1600
   altura: 900
-destaque: true
+destaque: false
 seo:
   titulo: 'Novo portal da OAB/RO em construção'
 ---

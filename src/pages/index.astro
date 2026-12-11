@@ -2,12 +2,13 @@
 import Base from '../layouts/Base.astro';
 import CartaoNoticia from '../components/CartaoNoticia.astro';
 import ImagemCapa from '../components/ImagemCapa.astro';
-import { formatarData, noticiasOrdenadas, NOME_SITE } from '../lib/site';
+import { formatarData, LIGUE_DIRETO, noticiasOrdenadas, NOME_SITE, SERVICOS_DESTAQUE, SLOGAN } from '../lib/site';
 
 const noticias = await noticiasOrdenadas();
 const destaques = noticias.filter((n) => n.data.destaque);
 const principal = destaques[0] ?? noticias[0];
 const ultimas = noticias.filter((n) => n.id !== principal?.id).slice(0, 6);
+const [slogan1, slogan2, slogan3] = SLOGAN;
 ---
 
 <Base titulo={NOME_SITE}>
@@ -15,21 +16,22 @@ const ultimas = noticias.filter((n) => n.id !== principal?.id).slice(0, 6);
 
   {
     principal && (
-      <section class="destaque" aria-labelledby="titulo-destaque">
-        <div class="container destaque__grade">
-          <ImagemCapa
-            class="destaque__imagem"
-            capa={principal.data.capa}
-            tamanhos="(min-width: 60rem) 40rem, 100vw"
-            prioritaria
-          />
-          <div class="destaque__texto">
-            <p class="destaque__rotulo">Destaque</p>
+      <section class="hero fundo-escuro" aria-labelledby="titulo-destaque">
+        <ImagemCapa
+          class="hero__foto"
+          capa={principal.data.capa}
+          tamanhos="(min-width: 64rem) 60vw, 100vw"
+          prioritaria
+        />
+        <img class="hero__grafismo" src="/grafismo-hero.svg" alt="" width="1440" height="1440" />
+        <div class="container hero__conteudo">
+          <div class="hero__texto">
+            <p class="kicker">Em defesa da cidadania · Destaque</p>
             <h2 id="titulo-destaque">
               <a href={`/noticias/${principal.id}`}>{principal.data.titulo}</a>
             </h2>
-            <p>{principal.data.resumo}</p>
-            <p class="meta">
+            <p class="hero__resumo">{principal.data.resumo}</p>
+            <p class="hero__meta">
               <time datetime={principal.data.dataPublicacao.toISOString()}>
                 {formatarData(principal.data.dataPublicacao)}
               </time>
@@ -40,8 +42,39 @@ const ultimas = noticias.filter((n) => n.id !== principal?.id).slice(0, 6);
     )
   }
 
+  <section class="ligue" aria-labelledby="titulo-ligue">
+    <div class="ligue__grade">
+      <h2 id="titulo-ligue" class="ligue__titulo">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
+          ></path>
+        </svg>
+        Ligue direto
+      </h2>
+      <ul class="ligue__lista">
+        {
+          LIGUE_DIRETO.map((c) => (
+            <li>
+              <span class="ligue__rotulo">{c.rotulo}</span>
+              <a href={c.whatsapp} class="ligue__numero" aria-label={`${c.rotulo}: ${c.telefone}, pelo WhatsApp`}>
+                {c.telefone}
+              </a>
+              <span class="ligue__canal">Atendimento pelo WhatsApp</span>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="ligue__ouvidoria fundo-escuro" href="/ouvidoria">
+        <img src="/icones/ouvidoria.svg" alt="" width="40" height="40" loading="lazy" />
+        <span>Ouvidoria <span class="ligue__ouvidoria-sigla">OAB/RO</span></span>
+      </a>
+    </div>
+  </section>
+
   <section class="container secao" aria-labelledby="titulo-ultimas">
-    <h2 id="titulo-ultimas" class="titulo-secao">Últimas notícias</h2>
+    <p class="kicker">Informação que aproxima</p>
+    <h2 id="titulo-ultimas" class="titulo-secao">A Ordem em movimento.</h2>
     {
       ultimas.length > 0 ? (
         <ul class="grade-noticias">
@@ -55,58 +88,388 @@ const ultimas = noticias.filter((n) => n.id !== principal?.id).slice(0, 6);
         <p>Ainda não há outras notícias publicadas.</p>
       )
     }
-    <p class="ver-todas"><a href="/noticias">Ver todas as notícias</a></p>
+    <p class="ver-todas"><a href="/noticias" class="botao">Ver todas as notícias</a></p>
+  </section>
+
+  <section class="servicos" aria-labelledby="titulo-servicos">
+    <div class="container secao">
+      <p class="kicker">Serviços à advocacia</p>
+      <h2 id="titulo-servicos" class="titulo-secao">A OAB mais perto de você.</h2>
+      <ul class="servicos__grade">
+        {
+          SERVICOS_DESTAQUE.map((s) => (
+            <li>
+              <a class="servico" href={s.href}>
+                <img src={s.icone} alt="" width="64" height="64" loading="lazy" />
+                <h3 class="servico__titulo">{s.titulo}</h3>
+                <span class="servico__texto">{s.texto}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="manifesto fundo-escuro" aria-labelledby="titulo-manifesto">
+    <div class="container manifesto__conteudo">
+      <h2 id="titulo-manifesto" class="manifesto__titulo">
+        <span>{slogan1}</span>
+        <span>{slogan2}</span>
+        <span class="manifesto__cuida">{slogan3}</span>
+      </h2>
+      <div class="manifesto__texto">
+        <p>
+          A OAB Rondônia atua na defesa das prerrogativas, na valorização da advocacia e na garantia da cidadania em
+          todo o estado.
+        </p>
+        <p><a href="/a-oab-ro" class="link-seta">Conheça a OAB/RO</a></p>
+      </div>
+    </div>
   </section>
 </Base>
 
 <style>
-  .destaque {
-    background: var(--cor-fundo-suave);
-    border-block-end: 1px solid var(--cor-borda);
-    padding-block: 2.5rem;
+  /* Hero: foto do destaque com o grafismo da identidade por cima. */
+  .hero {
+    background: var(--cor-primaria);
+    color: #fff;
+    overflow: hidden;
+    position: relative;
   }
 
-  .destaque__grade {
-    align-items: center;
-    display: grid;
-    gap: 2rem;
-  }
-
-  @media (min-width: 60rem) {
-    .destaque__grade {
-      grid-template-columns: 1.15fr 1fr;
-    }
-  }
-
-  :global(.destaque__imagem) {
+  :global(.hero__foto) {
     aspect-ratio: 16 / 9;
-    border-radius: var(--raio);
+    display: block;
     inline-size: 100%;
     object-fit: cover;
   }
 
-  .destaque__rotulo {
-    color: var(--cor-destaque);
-    font-weight: 600;
+  .hero__grafismo {
+    display: none;
+  }
+
+  .hero__conteudo {
+    padding-block: 2rem 2.5rem;
+    position: relative;
+  }
+
+  .hero h2 {
+    font-size: var(--texto-h1);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0 0 1.25rem;
+    text-transform: uppercase;
+  }
+
+  .hero h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .hero h2 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--cor-amarelo);
+    text-decoration-thickness: 4px;
+  }
+
+  .hero__resumo {
+    font-size: 1.125rem;
+    margin: 0 0 1rem;
+    max-inline-size: 34rem;
+  }
+
+  .hero__meta {
+    border-inline-start: 4px solid var(--cor-amarelo);
+    color: var(--cor-sobre-escuro-suave);
+    font-size: 0.9375rem;
     margin: 0;
+    padding-inline-start: 0.75rem;
   }
 
-  .destaque h2 {
-    font-size: clamp(1.625rem, 1.1rem + 2vw, 2.25rem);
-    margin: 0.5rem 0 1rem;
+  @media (min-width: 64rem) {
+    .hero {
+      display: flex;
+      min-block-size: 36rem;
+    }
+
+    :global(.hero__foto) {
+      aspect-ratio: auto;
+      block-size: 100%;
+      inline-size: 62%;
+      inset-block: 0;
+      inset-inline-end: 0;
+      position: absolute;
+    }
+
+    /* Círculo azul, cunha verde e amarelo; a cunha recortada deixa ver a foto. */
+    .hero__grafismo {
+      block-size: auto;
+      display: block;
+      inline-size: 72rem;
+      inset-block-start: 50%;
+      inset-inline-start: calc(max(0px, (100% - var(--largura)) / 2) - 4rem);
+      max-inline-size: none;
+      position: absolute;
+      transform: translateY(-42%);
+    }
+
+    .hero__conteudo {
+      align-self: center;
+      inline-size: 100%;
+      padding-block: 4rem;
+    }
+
+    .hero__texto {
+      max-inline-size: 34rem;
+    }
+
+    /* O texto corrido fica sobre o azul; só o título grande avança sobre o verde. */
+    .hero__resumo {
+      max-inline-size: 17.5rem;
+    }
   }
 
-  .destaque h2 a {
-    color: var(--cor-texto);
-    text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.15em;
+  /* Faixa "Ligue direto". */
+  .ligue {
+    border-block-end: 1px solid var(--cor-borda);
   }
 
-  .destaque p {
-    margin-block: 0 0.75rem;
+  .ligue__grade {
+    display: grid;
   }
 
+  .ligue__titulo {
+    align-items: center;
+    background: var(--cor-verde);
+    color: #fff;
+    display: flex;
+    font-size: 1.5rem;
+    font-weight: 800;
+    gap: 0.75rem;
+    justify-content: center;
+    line-height: 1.05;
+    margin: 0;
+    padding: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  .ligue__lista {
+    display: grid;
+    gap: 1px;
+    background: var(--cor-borda);
+    grid-template-columns: repeat(2, 1fr);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ligue__lista li {
+    background: var(--cor-fundo);
+    display: grid;
+    gap: 0.25rem;
+    justify-items: start;
+    padding: 1rem 1.25rem;
+  }
+
+  .ligue__rotulo {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ligue__numero {
+    color: var(--cor-primaria);
+    font-size: clamp(1rem, 0.8rem + 0.8vw, 1.25rem);
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .ligue__numero:hover {
+    text-decoration: underline;
+  }
+
+  .ligue__canal {
+    border: 1px solid var(--cor-borda);
+    border-radius: 999px;
+    color: var(--cor-texto-suave);
+    font-size: 0.75rem;
+    padding: 0.125rem 0.625rem;
+  }
+
+  .ligue__ouvidoria {
+    align-items: center;
+    background: var(--cor-primaria);
+    color: #fff;
+    display: flex;
+    font-family: var(--fonte-titulo);
+    font-size: 1.375rem;
+    gap: 0.875rem;
+    justify-content: center;
+    line-height: 1.1;
+    padding: 1.25rem;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .ligue__ouvidoria:hover {
+    background: var(--cor-primaria-escura);
+  }
+
+  .ligue__ouvidoria-sigla {
+    display: block;
+  }
+
+  @media (min-width: 64rem) {
+    .ligue__grade {
+      grid-template-columns: 11rem 1fr 15rem;
+    }
+
+    .ligue__titulo {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .ligue__lista {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .ligue__lista li {
+      padding: 1.25rem 1.5rem;
+    }
+  }
+
+  /* Notícias. */
   .ver-todas {
-    margin-block-start: 2rem;
+    margin-block-start: 2.5rem;
+  }
+
+  .botao {
+    background: var(--cor-primaria);
+    color: #fff;
+    display: inline-block;
+    font-weight: 700;
+    padding: 0.9375rem 1.5rem;
+    text-decoration: none;
+  }
+
+  .botao::after {
+    content: ' ↗';
+  }
+
+  .botao:hover {
+    background: var(--cor-primaria-escura);
+  }
+
+  /* Serviços. */
+  .servicos {
+    background: var(--cor-fundo-suave);
+  }
+
+  .servicos__grade {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .servico {
+    background: var(--cor-fundo);
+    block-size: 100%;
+    border-block-end: 4px solid transparent;
+    color: var(--cor-texto);
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding: 1.75rem 1.5rem;
+    text-decoration: none;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .servico:hover {
+    background: var(--cor-primaria);
+    border-block-end-color: var(--cor-amarelo);
+    color: #fff;
+  }
+
+  .servico:focus-visible {
+    outline-color: var(--cor-primaria);
+  }
+
+  .servico__titulo {
+    font-size: 1.375rem;
+    margin: 0.25rem 0 0;
+  }
+
+  .servico__texto {
+    font-size: 0.9375rem;
+  }
+
+  /* Manifesto. */
+  .manifesto {
+    background: var(--cor-primaria);
+    color: #fff;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Círculo verde decorativo no canto, longe do texto (o amarelo sobre o verde não tem contraste). */
+  @media (min-width: 64rem) {
+    .manifesto::before {
+      aspect-ratio: 1;
+      background: var(--cor-verde);
+      border-radius: 50%;
+      content: '';
+      inline-size: 20rem;
+      inset-block-start: -10rem;
+      inset-inline-end: -10rem;
+      position: absolute;
+    }
+  }
+
+  .manifesto__conteudo {
+    display: grid;
+    gap: 2rem;
+    padding-block: 4.5rem;
+    position: relative;
+  }
+
+  .manifesto__titulo {
+    font-size: clamp(2.5rem, 1.4rem + 4.5vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .manifesto__titulo span {
+    display: block;
+  }
+
+  .manifesto__cuida {
+    color: var(--cor-amarelo);
+  }
+
+  .manifesto__texto {
+    align-self: end;
+    font-size: 1.125rem;
+    max-inline-size: 30rem;
+  }
+
+  .manifesto__texto a {
+    color: #fff;
+  }
+
+  @media (min-width: 64rem) {
+    .manifesto__conteudo {
+      grid-template-columns: 1.2fr 1fr;
+    }
   }
 </style>

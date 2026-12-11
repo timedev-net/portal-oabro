@@ -1,3 +1,7 @@
+## Layout e integração com a Plataforma OAB-RO
+
+Antes de alterar layout, estilos, componentes ou páginas, leia [`docs/INSTRUCOES-IA-LAYOUT.md`](docs/INSTRUCOES-IA-LAYOUT.md).
+
 ## Development
 
 When starting the dev server, use background mode:
