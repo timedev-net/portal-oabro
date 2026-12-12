@@ -8,13 +8,16 @@ interface Props {
   /** Imagem principal da primeira dobra (LCP): carregamento imediato e prioridade alta. */
   prioritaria?: boolean;
   class?: string;
+  /** `view-transition-name` que liga esta imagem à mesma capa em outra página. */
+  transicao?: string;
 }
 
-const { capa, tamanhos, prioritaria = false, class: classe } = Astro.props;
+const { capa, tamanhos, prioritaria = false, class: classe, transicao } = Astro.props;
 ---
 
 <img
   class={classe}
+  style={transicao ? `view-transition-name: ${transicao}` : undefined}
   src={urlTransformada(capa.url, LARGURAS[1])}
   srcset={srcsetMidia(capa.url)}
   sizes={tamanhos}

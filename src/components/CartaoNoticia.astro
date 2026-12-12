@@ -1,7 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import ImagemCapa from './ImagemCapa.astro';
-import { formatarData, type Noticia } from '../lib/site';
+import { formatarData, nomeTransicaoCapa, type Noticia } from '../lib/site';
 
 interface Props {
   noticia: Noticia;
@@ -22,6 +22,7 @@ const Titulo = `h${nivel}` as 'h2' | 'h3';
     capa={capa}
     tamanhos="(min-width: 72rem) 22rem, (min-width: 40rem) 45vw, 100vw"
     prioritaria={prioritaria}
+    transicao={nomeTransicaoCapa(noticia.id)}
   />
   <div class="cartao__corpo">
     <p class="cartao__categoria">{categoria?.data.nome}</p>
@@ -44,8 +45,8 @@ const Titulo = `h${nivel}` as 'h2' | 'h3';
     overflow: hidden;
     position: relative;
     transition:
-      box-shadow 0.2s ease,
-      transform 0.2s ease;
+      box-shadow var(--dur-media) var(--easing-saida),
+      transform var(--dur-media) var(--easing-saida);
   }
 
   .cartao:hover {
@@ -56,11 +57,21 @@ const Titulo = `h${nivel}` as 'h2' | 'h3';
     aspect-ratio: 3 / 2;
     inline-size: 100%;
     object-fit: cover;
-    transition: transform 0.4s ease;
+    transition: transform var(--dur-lenta) var(--easing-saida);
   }
 
-  .cartao:hover :global(.cartao__imagem) {
-    transform: scale(1.03);
+  @media (prefers-reduced-motion: no-preference) {
+    .cartao:hover {
+      transform: translateY(-4px);
+    }
+
+    .cartao:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    .cartao:hover :global(.cartao__imagem) {
+      transform: scale(1.04);
+    }
   }
 
   .cartao__corpo {

@@ -30,6 +30,17 @@ export const LIGUE_DIRETO = [
   { rotulo: 'Fiscalização', telefone: '(69) 99207-2982' },
 ].map((c) => ({ ...c, whatsapp: `https://wa.me/55${c.telefone.replace(/\D/g, '')}` }));
 
+/** Endereço da sede, exibido no rodapé com link para o mapa. */
+export const ENDERECO = {
+  logradouro: 'Rua Paulo Leal, 1300',
+  bairro: 'N. Senhora das Graças',
+  cidade: 'Porto Velho/RO',
+  cep: '76.804-128',
+};
+export const URL_MAPA = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  'OAB Rondônia, Rua Paulo Leal, 1300, Nossa Senhora das Graças, Porto Velho - RO, 76804-128',
+)}`;
+
 /** Atalhos de serviços da home. Os ícones ficam em public/icones. */
 export const SERVICOS_DESTAQUE = [
   {
@@ -78,6 +89,13 @@ export const slugTag = (tag: string) =>
     .replace(/^-|-$/g, '');
 
 /** Fatia de uma listagem paginada; `pagina` começa em 1. */
+/**
+ * Nome da transição entre páginas que liga a imagem do cartão à capa da notícia. Precisa ser um
+ * identificador CSS válido e único na página: o navegador cancela a transição se dois elementos
+ * visíveis tiverem o mesmo nome.
+ */
+export const nomeTransicaoCapa = (id: string) => `capa-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+
 export function paginar<T>(itens: T[], pagina: number) {
   const total = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
   return { itens: itens.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA), pagina, total };

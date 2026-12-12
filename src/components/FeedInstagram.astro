@@ -83,7 +83,11 @@ const endpoint = `${API_PLATAFORMA}/api/publico/instagram/feed`;
     // Com legenda, ela é o nome do link e a imagem é decorativa.
     img.alt = legenda ? '' : 'Publicação da OAB/RO no Instagram';
     const moldura = document.createElement('span');
-    moldura.className = 'instagram__moldura';
+    // Esqueleto pulsante até a imagem chegar (ou falhar).
+    moldura.className = 'instagram__moldura instagram__moldura--carregando';
+    const pronto = () => moldura.classList.remove('instagram__moldura--carregando');
+    img.addEventListener('load', pronto, { once: true });
+    img.addEventListener('error', pronto, { once: true });
     moldura.append(img);
     if (p.tipo === 'VIDEO') {
       const selo = document.createElement('span');
@@ -193,7 +197,36 @@ const endpoint = `${API_PLATAFORMA}/api/publico/instagram/feed`;
     display: block;
     inline-size: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
+    transition:
+      opacity var(--dur-lenta) ease,
+      transform var(--dur-lenta) var(--easing-saida);
+  }
+
+  /* Esqueleto: a imagem decorativa fica invisível e um brilho atravessa a moldura. */
+  .instagram__lista :global(.instagram__moldura--carregando img) {
+    opacity: 0;
+  }
+
+  .instagram__lista :global(.instagram__moldura--carregando::before) {
+    background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.7) 50%, transparent 70%);
+    content: '';
+    inset: 0;
+    position: absolute;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .instagram__lista :global(.instagram__moldura--carregando::before) {
+      animation: esqueleto 1.4s ease-in-out infinite;
+    }
+  }
+
+  @keyframes esqueleto {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
   }
 
   .instagram__lista :global(.instagram__selo) {

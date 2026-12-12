@@ -71,6 +71,12 @@
   --texto-h2: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
   --texto-kicker: 0.75rem;
 
+  /* Movimento: durações curtas e saída suave, iguais em todo o site. */
+  --dur-rapida: 0.15s;
+  --dur-media: 0.25s;
+  --dur-lenta: 0.45s;
+  --easing-saida: cubic-bezier(0.22, 1, 0.36, 1);
+
   color-scheme: light;
 }
 
@@ -201,6 +207,8 @@ h3 {
 
 .link-seta::after {
   content: ' ↗';
+  display: inline-block;
+  transition: transform var(--dur-media) var(--easing-saida);
 }
 
 .grade-noticias {
@@ -256,5 +264,107 @@ a.etiqueta:hover {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Movimento. Tudo é CSS: sem biblioteca e sem JavaScript. Só vale para quem não pediu menos movimento,
+ * e os efeitos ligados à rolagem só existem nos navegadores com animation-timeline; nos demais, a página
+ * aparece pronta, sem animação.
+ *
+ * As revelações movem e recortam, mas não mexem na opacidade do texto: um texto meio transparente
+ * reprovaria o contraste do axe e do Lighthouse enquanto entra na tela.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Transição entre páginas (mesma origem), feita pelo navegador. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--dur-media);
+  }
+
+  .link-seta:hover::after {
+    transform: translate(2px, -2px);
+  }
+
+  @supports (animation-timeline: view()) {
+    /*
+     * Revelação ao rolar, um item de cada vez: o item sobe de baixo, cresce e "acende" num trecho
+     * curto de rolagem (cerca de um quarto da tela). `--i` atrasa os itens da mesma linha, para
+     * entrarem em sequência. Usa `translate` e `scale` (propriedades próprias), para não brigar com o
+     * `transform` do hover dos cartões.
+     *
+     * O "aparecer" é um véu da cor do fundo (`--cor-veu`) que se desfaz por cima do item, um pouco
+     * antes de o movimento acabar. O texto em si nunca fica transparente, então o contraste medido
+     * pelo axe e pelo Lighthouse é o real.
+     *
+     * Fluidez: só translate, scale e opacity, que o navegador anima no compositor, fora da thread
+     * principal. Nada de filter, que repintaria a cada quadro da rolagem.
+     */
+    .revelar,
+    .grade-noticias > li {
+      --revelar-inicio: calc(var(--i, 0) * 7%);
+      --revelar-fim: calc(22% + var(--i, 0) * 7%);
+      animation: revelar both;
+      animation-range: entry var(--revelar-inicio) cover var(--revelar-fim);
+      animation-timeline: --item;
+      animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+      position: relative;
+      view-timeline: --item block;
+    }
+
+    .revelar::after,
+    .grade-noticias > li::after {
+      animation: revelar-veu linear both;
+      animation-range: entry var(--revelar-inicio) cover calc(15% + var(--i, 0) * 7%);
+      animation-timeline: --item;
+      background: var(--cor-veu, var(--cor-fundo));
+      content: '';
+      inset: -2px;
+      pointer-events: none;
+      position: absolute;
+      z-index: 1;
+    }
+
+    /* A foto, que não tem texto, sai de um zoom forte dentro da moldura. */
+    .grade-noticias > li .cartao__imagem {
+      animation: revelar-foto both;
+      animation-range: entry var(--revelar-inicio) cover calc(var(--revelar-fim) + 6%);
+      animation-timeline: --item;
+      animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+    }
+
+    .grade-noticias > li:nth-child(3n + 2) {
+      --i: 1;
+    }
+
+    .grade-noticias > li:nth-child(3n + 3) {
+      --i: 2;
+    }
+  }
+}
+
+@keyframes revelar {
+  from {
+    scale: 0.84;
+    translate: 0 9rem;
+  }
+}
+
+@keyframes revelar-veu {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes revelar-foto {
+  from {
+    scale: 1.35;
   }
 }
