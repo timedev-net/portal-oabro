@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import IconeWhatsapp from './IconeWhatsapp.astro';
-import { ASSINATURA, LIGUE_DIRETO, NOME_ORGANIZACAO, URL_PLATAFORMA } from '../lib/site';
+import { ASSINATURA, ENDERECO, LIGUE_DIRETO, NOME_ORGANIZACAO, URL_MAPA, URL_PLATAFORMA } from '../lib/site';
 
 const institucionais = (await getCollection('paginas', (p) => p.data.noRodape)).sort(
   (a, b) => a.data.ordem - b.data.ordem,
@@ -32,7 +32,15 @@ const ano = new Date().getFullYear();
     </nav>
     <section aria-labelledby="rodape-atendimento">
       <h2 id="rodape-atendimento" class="rodape__titulo">Atendimento</h2>
-      <p>Porto Velho, Rondônia</p>
+      <address class="rodape__endereco">
+        {ENDERECO.logradouro}, {ENDERECO.bairro}<br />
+        {ENDERECO.cidade}, CEP {ENDERECO.cep}
+      </address>
+      <p>
+        <a href={URL_MAPA} class="link-seta" target="_blank" rel="noopener">
+          Ver no mapa<span class="visualmente-oculto"> (abre em nova aba)</span>
+        </a>
+      </p>
       <ul class="rodape__contatos">
         {
           LIGUE_DIRETO.map((c) => (
@@ -126,6 +134,12 @@ const ano = new Date().getFullYear();
     list-style: none;
     margin: 0 0 1rem;
     padding: 0;
+  }
+
+  .rodape__endereco {
+    font-style: normal;
+    line-height: 1.5;
+    margin-block-end: 0.5rem;
   }
 
   .rodape__contatos li {

@@ -30,6 +30,17 @@ export const LIGUE_DIRETO = [
   { rotulo: 'Fiscalização', telefone: '(69) 99207-2982' },
 ].map((c) => ({ ...c, whatsapp: `https://wa.me/55${c.telefone.replace(/\D/g, '')}` }));
 
+/** Endereço da sede, exibido no rodapé com link para o mapa. */
+export const ENDERECO = {
+  logradouro: 'Rua Paulo Leal, 1300',
+  bairro: 'N. Senhora das Graças',
+  cidade: 'Porto Velho/RO',
+  cep: '76.804-128',
+};
+export const URL_MAPA = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  'OAB Rondônia, Rua Paulo Leal, 1300, Nossa Senhora das Graças, Porto Velho - RO, 76804-128',
+)}`;
+
 /** Atalhos de serviços da home. Os ícones ficam em public/icones. */
 export const SERVICOS_DESTAQUE = [
   {
